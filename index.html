@@ -654,6 +654,50 @@
     }
     #fib-overlay.active { display: block; }
     #fib-canvas { width: 100%; height: 100%; }
+
+    /* Botão centralizado e moderno para anexo da Missão Relâmpago */
+    .file-upload-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 16px;
+      border: 1.5px dashed rgba(6, 182, 212, 0.5);
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.45);
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+      text-align: center;
+    }
+    .file-upload-wrapper:hover {
+      background: rgba(6, 182, 212, 0.08);
+      border-color: var(--accent);
+    }
+    .file-upload-wrapper input[type="file"] {
+      display: none;
+    }
+    .file-upload-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .file-upload-name {
+      font-size: 0.78rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+    .file-upload-name.has-file {
+      color: #6ee7b7;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -894,6 +938,7 @@
         <div class="field">
           <label>Seu clã</label>
           <select id="flash-clan">
+            <option value="" selected disabled>Selecione seu clã...</option>
             <option value="Hipátia">Ordem de Hipátia</option>
             <option value="Ada">Clã de Ada</option>
             <option value="Euler">Aliança de Euler</option>
@@ -903,9 +948,13 @@
       </div>
       <div class="field">
         <label>Resposta em anexo (foto/PDF)</label>
-        <input id="flash-file" type="file" accept="image/*,.pdf" />
+        <label class="file-upload-wrapper" for="flash-file">
+          <input id="flash-file" type="file" accept="image/*,.pdf" onchange="updateFlashFileName(this)" />
+          <span class="file-upload-btn">📎 Selecionar Arquivo</span>
+          <span class="file-upload-name" id="flash-file-name">Nenhum arquivo selecionado</span>
+        </label>
       </div>
-      <button class="btn btn-primary btn-full" onclick="submitFlashMission()">Enviar Resposta Agora</button>
+      <button class="btn btn-primary btn-full" id="btn-submit-flash" onclick="submitFlashMission()">Enviar Resposta Agora</button>
 
       <div id="flash-submissions-box" style="display:none;margin-top:18px;border-top:1px solid var(--border);padding-top:14px;">
         <strong style="font-size:0.86rem;">📥 Entregas recebidas (ordenadas por hora)</strong>
@@ -1544,44 +1593,89 @@
       });
     }
 
+    function updateFlashFileName(input) {
+      const label = document.getElementById('flash-file-name');
+      if (input.files && input.files[0]) {
+        label.textContent = '✅ ' + input.files[0].name;
+        label.classList.add('has-file');
+      } else {
+        label.textContent = 'Nenhum arquivo selecionado';
+        label.classList.remove('has-file');
+      }
+    }
+
+    function playSuccessSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ac = new AudioCtx();
+        const notes = [587.33, 880]; // Ré -> Lá (som curto de concluído)
+        notes.forEach((freq, idx) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ac.currentTime + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.2, ac.currentTime + idx * 0.11 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + idx * 0.11 + 0.28);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(ac.currentTime + idx * 0.11);
+          osc.stop(ac.currentTime + idx * 0.11 + 0.3);
+        });
+      } catch (e) {}
+    }
+
     async function submitFlashMission() {
       const name = document.getElementById('flash-name').value.trim();
       const clan = document.getElementById('flash-clan').value;
       const fileInput = document.getElementById('flash-file');
       if (!name) return toast('Informe seu nome para enviar.');
+      if (!clan) return toast('Selecione o seu clã antes de enviar.');
 
       const file = fileInput.files[0];
       const fileName = file ? file.name : 'Sem anexo';
+      const now = new Date();
+      const submissionTime = now.toLocaleTimeString('pt-BR');
+      const submissionTs = now.getTime();
+
+      // Lê o arquivo localmente (instantâneo)
       let fileBase64 = '';
       let mimeType = '';
-
       if (file) {
-        toast('Enviando anexo...');
         fileBase64 = await fileToBase64(file);
         mimeType = file.type;
       }
 
-      const now = new Date();
-      const submission = {
-        action: 'submitFlashMission',
-        name, clan, fileName, fileBase64, mimeType,
-        time: now.toLocaleTimeString('pt-BR'),
-        ts: now.getTime()
+      // Atualização otimista: libera o aluno na hora com som de sucesso
+      const newEntry = {
+        name, clan, fileName, fileUrl: '',
+        time: submissionTime,
+        ts: submissionTs
       };
-
-      const res = await sendToSheets(submission);
-      state.flashMission.submissions.push({
-        name, clan, fileName,
-        fileUrl: res && res.fileUrl ? res.fileUrl : '',
-        time: submission.time,
-        ts: submission.ts
-      });
+      state.flashMission.submissions.push(newEntry);
       state.flashMission.submissions.sort((a, b) => a.ts - b.ts);
       saveState();
-      toast('Resposta enviada com sucesso!');
-      document.getElementById('flash-name').value = '';
-      fileInput.value = '';
       renderFlashSubmissions();
+
+      playSuccessSound();
+      toast('✅ Resposta enviada com sucesso!');
+      document.getElementById('flash-name').value = '';
+      document.getElementById('flash-clan').value = '';
+      fileInput.value = '';
+      updateFlashFileName(fileInput);
+
+      // Envio para o Drive/Sheets em segundo plano (sem travar a tela)
+      sendToSheets({
+        action: 'submitFlashMission',
+        name, clan, fileName, fileBase64, mimeType,
+        time: submissionTime,
+        ts: submissionTs
+      }).then(res => {
+        if (res && res.fileUrl) {
+          newEntry.fileUrl = res.fileUrl;
+          saveState();
+        }
+      });
     }
 
     function renderFlashSubmissions() {
