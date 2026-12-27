@@ -416,15 +416,43 @@
     .clan-rep { font-size: 0.78rem; color: var(--muted); margin-bottom: 12px; }
     .clan-xp { font-size: 1.9rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
     .clan-xp span { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
-    .clan-trait {
-      margin-top: 12px;
-      font-size: 0.79rem;
-      color: #cbd5e1;
-      line-height: 1.45;
-      background: rgba(2, 6, 23, 0.35);
-      padding: 9px 11px;
+    .clan-power-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 9px 12px;
       border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.05);
+      border: 1px solid var(--c-color);
+      background: rgba(2, 6, 23, 0.35);
+      color: var(--c-color);
+      font-weight: 700;
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      font-family: inherit;
+    }
+    .clan-power-btn:hover {
+      background: var(--c-color);
+      color: #06121f;
+    }
+    .clan-power-btn:active {
+      transform: scale(0.97);
+    }
+    .clan-trait {
+      display: none;
+      margin-top: 10px;
+      font-size: 0.79rem;
+      color: #e2e8f0;
+      line-height: 1.45;
+      background: rgba(2, 6, 23, 0.45);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.08);
+      animation: fadeUp 0.22s ease;
+    }
+    .clan-trait.open {
+      display: block;
     }
 
     .progress-bar {
@@ -1434,6 +1462,13 @@
       return state.students.filter(s => s.clan === clanId).reduce((acc, s) => acc + s.xp, 0);
     }
 
+    function toggleClanPower(clanId, btn) {
+      const trait = document.getElementById('power-' + clanId);
+      if (!trait) return;
+      const isOpen = trait.classList.toggle('open');
+      btn.textContent = isOpen ? 'OCULTAR PODER' : 'MOSTRAR PODER';
+    }
+
     function renderClans() {
       const grid = document.getElementById('clans-grid');
       grid.innerHTML = Object.values(CLANS).map(c => {
@@ -1441,13 +1476,14 @@
         const total = getClanTotalXp(c.id);
         const pct = Math.min(100, Math.round((total % 1000) / 10));
         return `
-          <div class="clan-card" style="--c-color:${c.color}">
+          <div class="clan-card" style="--c-color:${c.color}; background:${c.cardBg};">
             <div class="watermark">${c.symbol}</div>
             <div class="clan-name">${c.name}</div>
             <div class="clan-rep">${members.length} integrante(s)</div>
             <div class="clan-xp">${total} <span>XP</span></div>
             <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-            <div class="clan-trait">${c.trait}</div>
+            <button class="clan-power-btn" onclick="toggleClanPower('${c.id}', this)">MOSTRAR PODER</button>
+            <div class="clan-trait" id="power-${c.id}">${c.trait}</div>
           </div>`;
       }).join('');
     }
