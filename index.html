@@ -957,9 +957,21 @@
         <h3>🔎 Visualizador de XP Individual</h3>
         <button class="close-btn" onclick="closeModal('modal-my-xp')">×</button>
       </div>
-      <div class="field">
-        <label>Selecione seu nome</label>
-        <select id="my-xp-select" onchange="renderMyXp()"></select>
+      <div class="row-2">
+        <div class="field">
+          <label>1. Selecione seu clã</label>
+          <select id="my-xp-clan-filter" onchange="populateMyXpStudents()">
+            <option value="all">Todos os clãs</option>
+            <option value="hipatia">Ordem de Hipátia</option>
+            <option value="ada">Clã de Ada</option>
+            <option value="euler">Aliança de Euler</option>
+            <option value="gauss">Legião de Gauss</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>2. Selecione seu nome</label>
+          <select id="my-xp-select" onchange="renderMyXp()"></select>
+        </div>
       </div>
       <div id="my-xp-result"></div>
     </div>
@@ -1525,8 +1537,29 @@
 
     /* ================= VISUALIZADOR INDIVIDUAL ================= */
     function populateMyXpSelect() {
+      const clanFilter = document.getElementById('my-xp-clan-filter');
+      // Se entrou pela chave de um clã, já pré-seleciona o clã automaticamente
+      clanFilter.value = (session && session.clanId) ? session.clanId : 'all';
+      populateMyXpStudents();
+    }
+
+    function populateMyXpStudents() {
+      const clanVal = document.getElementById('my-xp-clan-filter').value;
       const sel = document.getElementById('my-xp-select');
-      sel.innerHTML = state.students.map(s => `<option value="${s.id}">${s.name} (${CLANS[s.clan].name})</option>`).join('');
+      const filtered = clanVal === 'all'
+        ? state.students
+        : state.students.filter(s => s.clan === clanVal);
+
+      if (!filtered.length) {
+        sel.innerHTML = '<option value="">Nenhum aluno neste clã</option>';
+        document.getElementById('my-xp-result').innerHTML = '';
+        return;
+      }
+
+      sel.innerHTML = filtered
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map(s => `<option value="${s.id}">${s.name}</option>`)
+        .join('');
       renderMyXp();
     }
     function renderMyXp() {
