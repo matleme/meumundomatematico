@@ -698,6 +698,61 @@
       color: #6ee7b7;
       font-weight: 600;
     }
+
+    /* Menu organizado do Painel do Professor */
+    .admin-menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .admin-menu-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 20px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.45);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+      font-family: inherit;
+      text-align: center;
+    }
+    .admin-menu-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-2px);
+    }
+    .admin-menu-btn .icon {
+      font-size: 1.6rem;
+    }
+    .admin-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 14px;
+      font-family: inherit;
+    }
+    .admin-back-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .admin-section { display: none; }
+    .admin-section.active { display: block; animation: fadeUp 0.2s ease; }
   </style>
 </head>
 <body>
@@ -967,12 +1022,32 @@
   <div class="modal-overlay" id="modal-admin">
     <div class="modal">
       <div class="modal-header">
-        <h3>⚙️ Painel do Professor</h3>
+        <h3 id="admin-modal-title">⚙️ Painel do Professor</h3>
         <button class="close-btn" onclick="closeModal('modal-admin')">×</button>
       </div>
 
-      <div style="margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border);">
-        <strong style="font-size:0.9rem;display:block;margin-bottom:10px;">➕ Incluir Aluno no Clã</strong>
+      <!-- MENU PRINCIPAL DE BOTÕES -->
+      <div id="admin-section-menu" class="admin-section active">
+        <p style="font-size:0.84rem;color:var(--muted);margin-bottom:14px;">Escolha uma funcionalidade para gerenciar a turma:</p>
+        <div class="admin-menu-grid">
+          <button class="admin-menu-btn" onclick="showAdminSection('student', '➕ Incluir Aluno no Clã')">
+            <span class="icon">➕</span>
+            <span>Incluir Aluno</span>
+          </button>
+          <button class="admin-menu-btn" onclick="showAdminSection('xp', '⚖️ Atribuir ou Retirar XP')">
+            <span class="icon">⚖️</span>
+            <span>Gerenciar XP</span>
+          </button>
+          <button class="admin-menu-btn" onclick="showAdminSection('flash', '⚡ Missão Relâmpago')">
+            <span class="icon">⚡</span>
+            <span>Missão Relâmpago</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SEÇÃO 1: INCLUIR ALUNO -->
+      <div id="admin-section-student" class="admin-section">
+        <button class="admin-back-btn" onclick="showAdminSection('menu', '⚙️ Painel do Professor')">← Voltar ao menu</button>
         <div class="row-2">
           <div class="field"><label>Nome do aluno</label><input id="new-student-name" placeholder="Ex.: Beatriz Souza"/></div>
           <div class="field">
@@ -985,11 +1060,12 @@
             </select>
           </div>
         </div>
-        <button class="btn btn-success" onclick="addStudent()">Incluir Aluno com Animação</button>
+        <button class="btn btn-success btn-full" onclick="addStudent()">Incluir Aluno com Animação</button>
       </div>
 
-      <div>
-        <strong style="font-size:0.9rem;display:block;margin-bottom:10px;">⚖️ Atribuir ou Retirar XP</strong>
+      <!-- SEÇÃO 2: GERENCIAR XP -->
+      <div id="admin-section-xp" class="admin-section">
+        <button class="admin-back-btn" onclick="showAdminSection('menu', '⚙️ Painel do Professor')">← Voltar ao menu</button>
         <div class="row-2">
           <div class="field">
             <label>Escopo</label>
@@ -1013,8 +1089,9 @@
         </div>
       </div>
 
-      <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);">
-        <strong style="font-size:0.9rem;display:block;margin-bottom:10px;">⚡ Agendar / Publicar Missão Relâmpago</strong>
+      <!-- SEÇÃO 3: MISSÃO RELÂMPAGO -->
+      <div id="admin-section-flash" class="admin-section">
+        <button class="admin-back-btn" onclick="showAdminSection('menu', '⚙️ Painel do Professor')">← Voltar ao menu</button>
         <div class="field"><label>Título</label><input id="admin-flash-title" placeholder="Ex.: Desafio dos Sistemas Lineares"/></div>
         <div class="field">
           <label>Enunciado (aceita LaTeX, ex.: <code>$x+y=10$</code> ou <code>$$\frac{x}{2}=4$$</code>)</label>
@@ -1254,10 +1331,18 @@
       });
     });
 
+    function showAdminSection(sectionKey, titleText) {
+      document.querySelectorAll('#modal-admin .admin-section').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('admin-section-' + sectionKey);
+      if (target) target.classList.add('active');
+      document.getElementById('admin-modal-title').textContent = titleText || '⚙️ Painel do Professor';
+      if (sectionKey === 'xp') toggleXpTarget();
+    }
+
     function openModal(id) {
       document.getElementById(id).classList.add('open');
       if (id === 'modal-my-xp') populateMyXpSelect();
-      if (id === 'modal-admin') toggleXpTarget();
+      if (id === 'modal-admin') showAdminSection('menu', '⚙️ Painel do Professor');
     }
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
