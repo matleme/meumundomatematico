@@ -167,11 +167,140 @@
       z-index: 2;
       text-align: center;
       color: var(--p-color);
-      font-weight: 700;
-      font-size: 0.85rem;
-      letter-spacing: 0.08em;
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       opacity: 0.85;
+      transition: transform 0.5s ease, opacity 0.4s ease, font-size 0.4s ease;
+    }
+    .pillar-info {
+      position: relative;
+      z-index: 3;
+      max-width: 240px;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(26px);
+      pointer-events: none;
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      margin-top: 14px;
+    }
+    .pillar-full-name {
+      font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 0 22px var(--p-color);
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+    .pillar-trait-box {
+      background: rgba(2, 6, 23, 0.62);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--p-color);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      line-height: 1.48;
+      color: #f1f5f9;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), 0 0 24px -8px var(--p-color);
+    }
+    .pillar-trait-tag {
+      display: inline-block;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--p-color);
+      margin-bottom: 5px;
+    }
+
+    /* Botão no canto inferior direito */
+    .showcase-toggle-btn {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 99px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .showcase-toggle-btn:hover {
+      transform: translateY(-2px);
+      border-color: #06b6d4;
+      background: rgba(6, 182, 212, 0.2);
+    }
+
+    /* Transição do card de login */
+    .login-card {
+      transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ======= ESTADO: MODO APRESENTAÇÃO DOS CLÃS ======= */
+    #login-screen.showcase-mode .login-card {
+      opacity: 0;
+      transform: scale(0.88) translateY(20px);
+      pointer-events: none;
+    }
+    #login-screen.showcase-mode .pillar {
+      justify-content: center;
+      padding-bottom: 64px;
+      border-right-color: rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+    }
+    #login-screen.showcase-mode .pillar::before {
+      opacity: 0.42;
+      transition: opacity 0.6s ease;
+    }
+    #login-screen.showcase-mode .pillar::after {
+      top: 10%;
+      opacity: 0.55;
+      filter: drop-shadow(0 0 26px var(--p-color));
+      transition: opacity 0.6s ease, top 0.6s ease, transform 0.4s ease;
+    }
+    #login-screen.showcase-mode .pillar:hover::before {
+      opacity: 0.62;
+    }
+    #login-screen.showcase-mode .pillar:hover::after {
+      opacity: 0.85;
+      transform: scale(1.08);
+    }
+    #login-screen.showcase-mode .pillar-label {
+      font-size: 0.78rem;
+      opacity: 0.7;
+      margin-bottom: 2px;
+    }
+    #login-screen.showcase-mode .pillar-info {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    #login-screen.showcase-mode .pillar:nth-child(1) .pillar-info { transition-delay: 0.06s; }
+    #login-screen.showcase-mode .pillar:nth-child(2) .pillar-info { transition-delay: 0.14s; }
+    #login-screen.showcase-mode .pillar:nth-child(3) .pillar-info { transition-delay: 0.22s; }
+    #login-screen.showcase-mode .pillar:nth-child(4) .pillar-info { transition-delay: 0.30s; }
+
+    @media (max-width: 860px) {
+      #login-screen.showcase-mode .pillars-bg {
+        overflow-y: auto;
+        padding-bottom: 70px;
+      }
+      #login-screen.showcase-mode .pillar {
+        justify-content: flex-end;
+        padding: 20px 10px 26px;
+      }
+      .pillar-trait-box { font-size: 0.75rem; padding: 9px 10px; }
     }
     .login-card {
       position: relative;
@@ -962,10 +1091,49 @@
   <!-- ================= TELA 1: 4 PILARES + LOGIN ================= -->
   <div id="login-screen">
     <div class="pillars-bg">
-      <div class="pillar" style="--p-color:#06b6d4" data-symbol="△"><span class="pillar-label">Hipátia</span></div>
-      <div class="pillar" style="--p-color:#8b5cf6" data-symbol="{}"><span class="pillar-label">Ada</span></div>
-      <div class="pillar" style="--p-color:#f59e0b" data-symbol="∑"><span class="pillar-label">Euler</span></div>
-      <div class="pillar" style="--p-color:#10b981" data-symbol="∞"><span class="pillar-label">Gauss</span></div>
+      <div class="pillar" style="--p-color:#06b6d4" data-symbol="△">
+        <span class="pillar-label">Hipátia</span>
+        <div class="pillar-info">
+          <div class="pillar-full-name">Ordem de Hipátia</div>
+          <div class="pillar-trait-box">
+            <span class="pillar-trait-tag">✦ Poder do Clã</span><br>
+            +10 XP em atividades com desenhos, esquemas ou organização visual caprichada.
+          </div>
+        </div>
+      </div>
+
+      <div class="pillar" style="--p-color:#8b5cf6" data-symbol="{}">
+        <span class="pillar-label">Ada</span>
+        <div class="pillar-info">
+          <div class="pillar-full-name">Clã de Ada</div>
+          <div class="pillar-trait-box">
+            <span class="pillar-trait-tag">✦ Poder do Clã</span><br>
+            1ª Pergunta Grátis: valide se o 1º passo de uma questão está certo.
+          </div>
+        </div>
+      </div>
+
+      <div class="pillar" style="--p-color:#f59e0b" data-symbol="∑">
+        <span class="pillar-label">Euler</span>
+        <div class="pillar-info">
+          <div class="pillar-full-name">Aliança de Euler</div>
+          <div class="pillar-trait-box">
+            <span class="pillar-trait-tag">✦ Poder do Clã</span><br>
+            Escudo de Prazo: +1 dia extra para entregar 1 lista por bimestre.
+          </div>
+        </div>
+      </div>
+
+      <div class="pillar" style="--p-color:#10b981" data-symbol="∞">
+        <span class="pillar-label">Gauss</span>
+        <div class="pillar-info">
+          <div class="pillar-full-name">Legião de Gauss</div>
+          <div class="pillar-trait-box">
+            <span class="pillar-trait-tag">✦ Poder do Clã</span><br>
+            +10 XP toda vez que alguém do clã for ao quadro explicar/tentar uma questão.
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="login-card">
@@ -979,6 +1147,10 @@
         Professor: <code>MESTRE-MAT-2027</code> · Coordenação: <code>COORD-VER-2027</code>
       </div>
     </div>
+
+    <button class="showcase-toggle-btn" id="showcase-toggle-btn" onclick="toggleClanShowcase()">
+      ✨ Conhecer os Clãs
+    </button>
   </div>
 
   <!-- ================= APP PRINCIPAL ================= -->
@@ -1574,6 +1746,13 @@
     document.getElementById('access-key-input').addEventListener('keydown', e => {
       if (e.key === 'Enter') attemptLogin();
     });
+
+    function toggleClanShowcase() {
+      const screen = document.getElementById('login-screen');
+      const btn = document.getElementById('showcase-toggle-btn');
+      const active = screen.classList.toggle('showcase-mode');
+      btn.textContent = active ? '← Voltar ao Login' : '✨ Conhecer os Clãs';
+    }
 
     function attemptLogin() {
       const key = document.getElementById('access-key-input').value.trim().toUpperCase();
