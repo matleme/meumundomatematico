@@ -1464,10 +1464,20 @@
               <option value="individual">Individual</option>
             </select>
           </div>
-          <div class="field">
-            <label id="xp-target-label">Clã</label>
-            <select id="xp-target"></select>
+          <div class="field" id="xp-clan-filter-field" style="display:none;">
+            <label>Filtrar por clã</label>
+            <select id="xp-clan-filter" onchange="populateXpStudents()">
+              <option value="all">Todos os clãs</option>
+              <option value="hipatia">Ordem de Hipátia</option>
+              <option value="ada">Clã de Ada</option>
+              <option value="euler">Aliança de Euler</option>
+              <option value="gauss">Legião de Gauss</option>
+            </select>
           </div>
+        </div>
+        <div class="field">
+          <label id="xp-target-label">Clã</label>
+          <select id="xp-target"></select>
         </div>
         <div class="row-2">
           <div class="field"><label>Valor de XP</label><input id="xp-amount" type="number" value="50" min="1"/></div>
@@ -2498,13 +2508,34 @@
       const scope = document.getElementById('xp-scope').value;
       const sel = document.getElementById('xp-target');
       const lbl = document.getElementById('xp-target-label');
+      const clanFilterField = document.getElementById('xp-clan-filter-field');
       if (scope === 'clan') {
+        clanFilterField.style.display = 'none';
         lbl.textContent = 'Clã';
         sel.innerHTML = Object.values(CLANS).map(c => `<option value="${c.id}">${c.name}</option>`).join('');
       } else {
+        clanFilterField.style.display = 'block';
         lbl.textContent = 'Aluno';
-        sel.innerHTML = state.students.map(s => `<option value="${s.id}">${s.name} (${CLANS[s.clan].name})</option>`).join('');
+        populateXpStudents();
       }
+    }
+
+    function populateXpStudents() {
+      const clanVal = document.getElementById('xp-clan-filter').value;
+      const sel = document.getElementById('xp-target');
+      const filtered = clanVal === 'all'
+        ? state.students
+        : state.students.filter(s => s.clan === clanVal);
+
+      if (!filtered.length) {
+        sel.innerHTML = '<option value="">Nenhum aluno neste clã</option>';
+        return;
+      }
+
+      sel.innerHTML = filtered
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map(s => `<option value="${s.id}">${s.name}</option>`)
+        .join('');
     }
 
     function adjustXp(sign) {
