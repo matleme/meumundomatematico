@@ -1062,10 +1062,38 @@
       margin-bottom: 8px;
       font-size: 0.84rem;
     }
-    .admin-goal-actions {
+    /* Botões clicáveis de insígnias no Painel do Professor */
+    .badge-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .badge-toggle-btn {
       display: flex;
-      gap: 6px;
-      flex-shrink: 0;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.5);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+      text-align: left;
+    }
+    .badge-toggle-btn:hover {
+      border-color: var(--b-color, var(--accent));
+      color: #f8fafc;
+    }
+    .badge-toggle-btn.selected {
+      background: color-mix(in srgb, var(--b-color, var(--accent)) 22%, transparent);
+      border-color: var(--b-color, var(--accent));
+      color: #ffffff;
+      box-shadow: 0 0 12px -4px var(--b-color, var(--accent));
     }
   </style>
 </head>
@@ -1510,12 +1538,16 @@
         <button class="btn btn-primary btn-full" onclick="publishFlashMission()">Salvar e Agendar Missão ⚡</button>
       </div>
 
-      <!-- SEÇÃO 4: HONRAS & DESTAQUES DO ALUNO -->
+      <!-- SEÇÃO 4: HONRAS, INSÍGNIAS & DESTAQUES DO ALUNO -->
       <div id="admin-section-honors" class="admin-section">
         <button class="admin-back-btn" onclick="showAdminSection('menu', '⚙️ Painel do Professor')">← Voltar ao menu</button>
         <div class="field">
           <label>Selecione o aluno</label>
           <select id="admin-honor-student" onchange="loadStudentHonorsForm()"></select>
+        </div>
+        <div class="field">
+          <label>Insígnias Individuais (clique para atribuir ou remover)</label>
+          <div class="badge-picker-grid" id="admin-badge-picker"></div>
         </div>
         <div class="field">
           <label>Honras ao Mérito (separe por ponto e vírgula <code>;</code>)</label>
@@ -1614,11 +1646,14 @@
     };
 
     const BADGES = [
-      { id:'b1', name:'Primeiro Passo', desc:'Entregou a primeira atividade no prazo.', color:'#06b6d4', req: 50 },
-      { id:'b2', name:'Olhar de Hipátia', desc:'Atingiu 150 XP com capricho e constância.', color:'#8b5cf6', req: 150 },
-      { id:'b3', name:'Mente de Ada', desc:'Atingiu 300 XP resolvendo desafios lógicos.', color:'#f59e0b', req: 300 },
-      { id:'b4', name:'Estrategista Euler', desc:'Superou 500 XP liderando a turma.', color:'#10b981', req: 500 },
-      { id:'b5', name:'Lenda de Gauss', desc:'Alcançou 800 XP na temporada.', color:'#ec4899', req: 800 }
+      { id:'b1', icon:'📘', name:'Mestre do Caderno', desc:'3 listas seguidas com organização impecável, esquemas ou desenhos caprichados.', color:'#06b6d4' },
+      { id:'b2', icon:'🗣️', name:'Voz do Quadro', desc:'Foi ao quadro voluntariamente explicar ou tentar resolver uma questão em 3 aulas.', color:'#10b981' },
+      { id:'b3', icon:'🤝', name:'Guardião da Ponte', desc:'Ajudou um colega a entender um conteúdo difícil durante a aula.', color:'#8b5cf6' },
+      { id:'b4', icon:'⚡', name:'Caçador de Relâmpagos', desc:'Enviou a resposta correta dentro do tempo em 3 Missões Relâmpago.', color:'#f59e0b' },
+      { id:'b5', icon:'🔥', name:'Fênix da Matemática', desc:'Deu um grande salto de desempenho ou recuperou entregas atrasadas.', color:'#ef4444' },
+      { id:'b6', icon:'🔍', name:'Olho de Lince', desc:'Encontrou um erro de cálculo ou pegadinha e justificou a correção.', color:'#3b82f6' },
+      { id:'b7', icon:'🛡️', name:'Constância de Ferro', desc:'Entregou todas as listas de um bimestre inteiro sem nenhum atraso.', color:'#64748b' },
+      { id:'b8', icon:'🚀', name:'Explorador Além da Lista', desc:'Resolveu desafio bônus, trouxe curiosidade ou deu uma boa ideia no mural.', color:'#ec4899' }
     ];
 
     const DEFAULT_STATE = {
@@ -1923,7 +1958,8 @@
     }
 
     function openStudentProfile(studentId, rankPos) {
-      const s = state.students.find(x => x.id === studentId);
+      const studentBadges = Array.isArray(s.badges) ? s.badges : [];
+      const unlockedBadges = BADGES.filter(b => studentBadges.includes(b.id));
       if (!s) return;
       const c = CLANS[s.clan] || { name: s.clan, color: '#06b6d4', symbol: '★' };
       const unlockedBadges = BADGES.filter(b => s.xp >= b.req);
@@ -1983,6 +2019,21 @@
       if (!s) return;
       document.getElementById('admin-honor-input').value = Array.isArray(s.honors) ? s.honors.join('; ') : '';
       document.getElementById('admin-highlight-input').value = Array.isArray(s.highlights) ? s.highlights.join('; ') : '';
+
+      const earned = Array.isArray(s.badges) ? s.badges : [];
+      const picker = document.getElementById('admin-badge-picker');
+      if (picker) {
+        picker.innerHTML = BADGES.map(b => {
+          const isSelected = earned.includes(b.id);
+          return `
+            <button type="button" class="badge-toggle-btn ${isSelected ? 'selected' : ''}"
+              data-badge-id="${b.id}" style="--b-color:${b.color}"
+              onclick="this.classList.toggle('selected')">
+              <span>${b.icon}</span>
+              <span>${b.name}</span>
+            </button>`;
+        }).join('');
+      }
     }
 
     function saveStudentHonors() {
@@ -1991,18 +2042,23 @@
       if (!s) return;
       const honorsRaw = document.getElementById('admin-honor-input').value.trim();
       const highlightsRaw = document.getElementById('admin-highlight-input').value.trim();
+      const selectedBadges = Array.from(document.querySelectorAll('#admin-badge-picker .badge-toggle-btn.selected'))
+        .map(btn => btn.dataset.badgeId);
 
       s.honors = honorsRaw ? honorsRaw.split(';').map(x => x.trim()).filter(Boolean) : [];
       s.highlights = highlightsRaw ? highlightsRaw.split(';').map(x => x.trim()).filter(Boolean) : [];
+      s.badges = selectedBadges;
       saveState();
 
       sendToSheets({
         action: 'updateStudentProfile',
         studentId: id,
         honors: honorsRaw,
-        highlights: highlightsRaw
+        highlights: highlightsRaw,
+        badges: selectedBadges.join(';')
       });
-      toast(`Perfil de ${s.name} atualizado!`);
+      renderAll();
+      toast(`Perfil e insígnias de ${s.name} atualizados!`);
     }
 
     function toggleGoalsSection() {
@@ -2127,18 +2183,17 @@
         ? state.students.filter(s => s.clan === session.clanId)
         : state.students;
 
-      const bestXp = pool.length ? Math.max(0, ...pool.map(s => s.xp)) : 0;
-
       document.getElementById('badges-grid').innerHTML = BADGES.map(b => {
-        const unlocked = bestXp >= b.req;
+        const count = pool.filter(s => Array.isArray(s.badges) && s.badges.includes(b.id)).length;
+        const unlocked = count > 0;
         return `
         <div class="badge-card ${unlocked ? '' : 'locked'}">
           <svg viewBox="0 0 64 64" fill="none">
             <polygon points="32,4 58,19 58,45 32,60 6,45 6,19" fill="${b.color}22" stroke="${b.color}" stroke-width="2.5"/>
-            <text x="32" y="38" text-anchor="middle" fill="${b.color}" font-family="JetBrains Mono, monospace" font-size="18" font-weight="800">${unlocked ? '★' : '🔒'}</text>
+            <text x="32" y="39" text-anchor="middle" font-size="22">${b.icon}</text>
           </svg>
           <h3>${b.name}</h3>
-          <p>${b.desc}<br><strong>${b.req} XP</strong></p>
+          <p>${b.desc}<br><strong>${count} aluno${count === 1 ? '' : 's'} conquist${count === 1 ? 'ou' : 'aram'}</strong></p>
         </div>`;
       }).join('');
     }
@@ -2209,7 +2264,8 @@
       const s = state.students.find(x => x.id === id);
       if (!s) return;
       const c = CLANS[s.clan];
-      const unlocked = BADGES.filter(b => s.xp >= b.req);
+      const studentBadges = Array.isArray(s.badges) ? s.badges : [];
+      const unlocked = BADGES.filter(b => studentBadges.includes(b.id));
       document.getElementById('my-xp-result').innerHTML = `
         <div style="background:rgba(2,6,23,0.5);border:1px solid ${c.color};border-radius:14px;padding:18px;text-align:center;">
           <div style="color:${c.color};font-weight:700;font-size:0.82rem;text-transform:uppercase;">${c.name}</div>
