@@ -580,6 +580,9 @@
       border: 1px solid rgba(255,255,255,0.08);
       animation: fadeUp 0.22s ease;
     }
+    .clan-trait.open {
+      display: block;
+    }
     .clan-members-list {
       display: none;
       margin-top: 10px;
@@ -1963,7 +1966,7 @@
       grid.innerHTML = Object.values(CLANS).map(c => {
         const members = state.students
           .filter(s => s.clan === c.id)
-          .sort((a, b) => a.name.localeCompare(b.name));
+          .sort((a, b) => (b.xp - a.xp) || a.name.localeCompare(b.name));
         const total = getClanTotalXp(c.id);
         const pct = Math.min(100, Math.round((total % 1000) / 10));
         const membersHtml = members.length
