@@ -580,8 +580,41 @@
       border: 1px solid rgba(255,255,255,0.08);
       animation: fadeUp 0.22s ease;
     }
-    .clan-trait.open {
-      display: block;
+    .clan-members-list {
+      display: none;
+      margin-top: 10px;
+      background: rgba(2, 6, 23, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 8px 10px;
+      max-height: 220px;
+      overflow-y: auto;
+      animation: fadeUp 0.22s ease;
+    }
+    .clan-members-list.open {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .clan-member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: #e2e8f0;
+      padding: 5px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .clan-member-row:last-child {
+      border-bottom: none;
+    }
+    .clan-member-xp {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--c-color);
+      white-space: nowrap;
     }
 
     .progress-bar {
@@ -1918,12 +1951,29 @@
       btn.textContent = isOpen ? 'OCULTAR PODER' : 'MOSTRAR PODER';
     }
 
+    function toggleClanMembers(clanId, btn) {
+      const list = document.getElementById('members-' + clanId);
+      if (!list) return;
+      const isOpen = list.classList.toggle('open');
+      btn.textContent = isOpen ? 'OCULTAR MEMBROS' : 'MOSTRAR MEMBROS';
+    }
+
     function renderClans() {
       const grid = document.getElementById('clans-grid');
       grid.innerHTML = Object.values(CLANS).map(c => {
-        const members = state.students.filter(s => s.clan === c.id);
+        const members = state.students
+          .filter(s => s.clan === c.id)
+          .sort((a, b) => a.name.localeCompare(b.name));
         const total = getClanTotalXp(c.id);
         const pct = Math.min(100, Math.round((total % 1000) / 10));
+        const membersHtml = members.length
+          ? members.map(m => `
+              <div class="clan-member-row">
+                <span>${m.name}</span>
+                <span class="clan-member-xp">${m.xp} XP</span>
+              </div>`).join('')
+          : '<div style="font-size:0.78rem;color:var(--muted);text-align:center;padding:4px 0;">Nenhum integrante cadastrado ainda.</div>';
+
         return `
           <div class="clan-card" style="--c-color:${c.color}; background:${c.cardBg};">
             <div class="watermark">${c.symbol}</div>
@@ -1933,6 +1983,8 @@
             <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
             <button class="clan-power-btn" onclick="toggleClanPower('${c.id}', this)">MOSTRAR PODER</button>
             <div class="clan-trait" id="power-${c.id}">${c.trait}</div>
+            <button class="clan-power-btn" style="margin-top:8px;" onclick="toggleClanMembers('${c.id}', this)">MOSTRAR MEMBROS</button>
+            <div class="clan-members-list" id="members-${c.id}">${membersHtml}</div>
           </div>`;
       }).join('');
     }
