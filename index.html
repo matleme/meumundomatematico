@@ -1351,16 +1351,25 @@
     }
 
     function renderBadges() {
-      const bestXp = Math.max(0, ...state.students.map(s => s.xp));
-      document.getElementById('badges-grid').innerHTML = BADGES.map(b => `
-        <div class="badge-card ${bestXp < b.req ? 'locked' : ''}">
+      const isClanSession = session && session.clanId;
+      const pool = isClanSession
+        ? state.students.filter(s => s.clan === session.clanId)
+        : state.students;
+
+      const bestXp = pool.length ? Math.max(0, ...pool.map(s => s.xp)) : 0;
+
+      document.getElementById('badges-grid').innerHTML = BADGES.map(b => {
+        const unlocked = bestXp >= b.req;
+        return `
+        <div class="badge-card ${unlocked ? '' : 'locked'}">
           <svg viewBox="0 0 64 64" fill="none">
             <polygon points="32,4 58,19 58,45 32,60 6,45 6,19" fill="${b.color}22" stroke="${b.color}" stroke-width="2.5"/>
-            <text x="32" y="38" text-anchor="middle" fill="${b.color}" font-family="JetBrains Mono, monospace" font-size="18" font-weight="800">★</text>
+            <text x="32" y="38" text-anchor="middle" fill="${b.color}" font-family="JetBrains Mono, monospace" font-size="18" font-weight="800">${unlocked ? '★' : '🔒'}</text>
           </svg>
           <h3>${b.name}</h3>
           <p>${b.desc}<br><strong>${b.req} XP</strong></p>
-        </div>`).join('');
+        </div>`;
+      }).join('');
     }
 
     function renderMaterials() {
