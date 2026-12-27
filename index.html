@@ -884,6 +884,60 @@
       border-color: rgba(6, 182, 212, 0.4);
       color: #67e8f9;
     }
+
+    /* Campo recolhível de Metas da Turma */
+    .collapsible-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .collapsible-header h2 {
+      margin-bottom: 0 !important;
+      flex: 1;
+    }
+    .collapsible-arrow {
+      font-size: 0.9rem;
+      color: var(--muted);
+      transition: transform 0.25s ease;
+    }
+    .collapsible-card.open .collapsible-arrow {
+      transform: rotate(180deg);
+    }
+    .collapsible-body {
+      display: none;
+      margin-top: 14px;
+      animation: fadeUp 0.2s ease;
+    }
+    .collapsible-card.open .collapsible-body {
+      display: block;
+    }
+    .goal-item {
+      background: rgba(2, 6, 23, 0.42);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .admin-goal-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(2, 6, 23, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+    .admin-goal-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -972,16 +1026,20 @@
           <div class="top10-track" id="top10-list"></div>
         </div>
 
-        <!-- META MENSAL + COFRE -->
-        <div class="card" style="margin-bottom:22px;">
-          <h2>🎯 Meta Mensal da Turma</h2>
-          <div style="font-size:0.86rem;color:#cbd5e1;" id="goal-label"></div>
-          <div class="progress-bar" style="height:12px;margin-top:10px;">
-            <div class="progress-fill" id="goal-fill" style="width:0%;background:var(--accent);"></div>
+        <!-- METAS MENSAIS (RECOLHÍVEL - INICIA FECHADO) -->
+        <div class="card collapsible-card" id="goals-collapsible-card" style="margin-bottom:18px;">
+          <div class="collapsible-header" onclick="toggleGoalsSection()">
+            <h2>🎯 Metas Mensais da Turma <span id="goals-count-badge" style="font-size:0.74rem;color:var(--muted);font-weight:500;"></span></h2>
+            <span class="collapsible-arrow">▼</span>
           </div>
-          <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;" id="goal-pct"></div>
+          <div class="collapsible-body">
+            <div id="goals-list-container"></div>
+          </div>
+        </div>
 
-          <div class="vault-box">
+        <!-- COFRE DA SURPRESA ANUAL -->
+        <div class="card" style="margin-bottom:22px;">
+          <div class="vault-box" style="margin-top:0;">
             <div style="display:flex;align-items:center;justify-content:space-between;">
               <strong style="font-size:0.9rem;">🔒 Cofre da Surpresa Anual</strong>
               <span style="font-size:0.74rem;color:#c4b5fd;font-family:'JetBrains Mono',monospace;">EM SEGREDO</span>
@@ -1201,6 +1259,10 @@
             <span class="icon">🏅</span>
             <span>Honras & Destaques</span>
           </button>
+          <button class="admin-menu-btn" onclick="showAdminSection('goals', '🎯 Metas da Turma')">
+            <span class="icon">🎯</span>
+            <span>Metas da Turma</span>
+          </button>
         </div>
       </div>
 
@@ -1285,6 +1347,33 @@
           <textarea id="admin-highlight-input" rows="2" placeholder="Ex.: Sempre ajuda os colegas; Ótimo raciocínio lógico"></textarea>
         </div>
         <button class="btn btn-success btn-full" onclick="saveStudentHonors()">Salvar Perfil do Aluno</button>
+      </div>
+
+      <!-- SEÇÃO 5: METAS DA TURMA (ADICIONAR, EDITAR E REMOVER) -->
+      <div id="admin-section-goals" class="admin-section">
+        <button class="admin-back-btn" onclick="showAdminSection('menu', '⚙️ Painel do Professor')">← Voltar ao menu</button>
+        <input type="hidden" id="admin-goal-edit-id" value="" />
+        <div class="field">
+          <label>Descrição da meta</label>
+          <input id="admin-goal-label" placeholder="Ex.: Entregar 80% das listas até sexta (+60 XP)" />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Progresso atual</label>
+            <input id="admin-goal-current" type="number" min="0" value="0" />
+          </div>
+          <div class="field">
+            <label>Meta total</label>
+            <input id="admin-goal-target" type="number" min="1" value="100" />
+          </div>
+        </div>
+        <div class="row-2" style="margin-bottom:16px;">
+          <button class="btn btn-success" id="btn-save-goal" onclick="saveAdminGoal()">+ Adicionar Meta</button>
+          <button class="btn btn-ghost" onclick="resetGoalForm()">Limpar Campos</button>
+        </div>
+
+        <strong style="font-size:0.84rem;display:block;margin-bottom:8px;">Metas cadastradas</strong>
+        <div id="admin-goals-list"></div>
       </div>
     </div>
   </div>
@@ -1383,10 +1472,13 @@
         endTs: 0,
         submissions: []
       },
+      goals: [
+        { id: 1, label:'Entregar 80% das listas do mês até sexta (+60 XP para todos os clãs)', current:64, target:80 }
+      ],
       goal: { label:'Entregar 80% das listas do mês até sexta (+60 XP para todos os clãs)', current:64, target:80 }
     };
 
-    const API_URL = 'https://script.google.com/macros/s/AKfycbyUoqsXFOOpdTIcankHlgUBVquQff0bHkVESgX60eYQDefHPdAgJSLIi2NWGCdjQZvV/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxw_Q6Tp85ODISizLorV5dXMGqJGhngtN37Thw8kajihZQyqDAFFrJ4GHoWqczANZ4B/exec';
 
     let state = JSON.parse(localStorage.getItem('liga_mat_state') || 'null') || DEFAULT_STATE;
     let session = null;
@@ -1544,6 +1636,7 @@
       document.getElementById('admin-modal-title').textContent = titleText || '⚙️ Painel do Professor';
       if (sectionKey === 'xp') toggleXpTarget();
       if (sectionKey === 'honors') populateAdminHonorSelect();
+      if (sectionKey === 'goals') { resetGoalForm(); renderAdminGoalsList(); }
     }
 
     function openModal(id) {
@@ -1726,12 +1819,118 @@
       toast(`Perfil de ${s.name} atualizado!`);
     }
 
+    function toggleGoalsSection() {
+      const card = document.getElementById('goals-collapsible-card');
+      if (card) card.classList.toggle('open');
+    }
+
+    function ensureGoalsArray() {
+      if (!Array.isArray(state.goals)) {
+        state.goals = (state.goal && state.goal.label)
+          ? [{ id: 1, label: state.goal.label, current: Number(state.goal.current) || 0, target: Number(state.goal.target) || 100 }]
+          : [];
+      }
+      return state.goals;
+    }
+
     function renderGoal() {
-      const g = state.goal;
-      const pct = Math.min(100, Math.round((g.current / g.target) * 100));
-      document.getElementById('goal-label').textContent = g.label;
-      document.getElementById('goal-fill').style.width = pct + '%';
-      document.getElementById('goal-pct').textContent = `${g.current} de ${g.target} concluídos (${pct}%)`;
+      const goals = ensureGoalsArray();
+      const badge = document.getElementById('goals-count-badge');
+      const container = document.getElementById('goals-list-container');
+      if (badge) badge.textContent = `(${goals.length} ativa${goals.length === 1 ? '' : 's'} — clique para ${document.getElementById('goals-collapsible-card')?.classList.contains('open') ? 'recolher' : 'ver'})`;
+      if (!container) return;
+
+      if (!goals.length) {
+        container.innerHTML = '<div style="font-size:0.84rem;color:var(--muted);">Nenhuma meta cadastrada no momento.</div>';
+        return;
+      }
+
+      container.innerHTML = goals.map(g => {
+        const target = Math.max(1, Number(g.target) || 1);
+        const current = Math.max(0, Number(g.current) || 0);
+        const pct = Math.min(100, Math.round((current / target) * 100));
+        return `
+          <div class="goal-item">
+            <div style="font-size:0.86rem;color:#e2e8f0;font-weight:600;">${g.label}</div>
+            <div class="progress-bar" style="height:10px;margin-top:8px;">
+              <div class="progress-fill" style="width:${pct}%;background:var(--accent);"></div>
+            </div>
+            <div style="font-size:0.76rem;color:var(--muted);margin-top:5px;">${current} de ${target} concluídos (${pct}%)</div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderAdminGoalsList() {
+      const goals = ensureGoalsArray();
+      const list = document.getElementById('admin-goals-list');
+      if (!list) return;
+      if (!goals.length) {
+        list.innerHTML = '<span style="font-size:0.8rem;color:var(--muted);">Nenhuma meta cadastrada.</span>';
+        return;
+      }
+      list.innerHTML = goals.map(g => `
+        <div class="admin-goal-item">
+          <div>
+            <div style="font-weight:600;">${g.label}</div>
+            <div style="font-size:0.74rem;color:var(--muted);">${g.current} / ${g.target}</div>
+          </div>
+          <div class="admin-goal-actions">
+            <button class="btn btn-ghost" style="padding:6px 10px;font-size:0.75rem;" onclick="editAdminGoal(${g.id})">Editar</button>
+            <button class="btn btn-danger" style="padding:6px 10px;font-size:0.75rem;" onclick="deleteAdminGoal(${g.id})">Remover</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function resetGoalForm() {
+      document.getElementById('admin-goal-edit-id').value = '';
+      document.getElementById('admin-goal-label').value = '';
+      document.getElementById('admin-goal-current').value = '0';
+      document.getElementById('admin-goal-target').value = '100';
+      document.getElementById('btn-save-goal').textContent = '+ Adicionar Meta';
+    }
+
+    function saveAdminGoal() {
+      const goals = ensureGoalsArray();
+      const editId = document.getElementById('admin-goal-edit-id').value;
+      const label = document.getElementById('admin-goal-label').value.trim();
+      const current = Math.max(0, Number(document.getElementById('admin-goal-current').value) || 0);
+      const target = Math.max(1, Number(document.getElementById('admin-goal-target').value) || 1);
+      if (!label) return toast('Informe a descrição da meta.');
+
+      if (editId) {
+        const g = goals.find(x => String(x.id) === String(editId));
+        if (g) { g.label = label; g.current = current; g.target = target; }
+        toast('Meta atualizada!');
+      } else {
+        goals.push({ id: Date.now(), label, current, target });
+        toast('Meta adicionada!');
+      }
+
+      saveState();
+      renderGoal();
+      renderAdminGoalsList();
+      resetGoalForm();
+      sendToSheets({ action: 'saveGoals', goals });
+    }
+
+    function editAdminGoal(id) {
+      const g = ensureGoalsArray().find(x => String(x.id) === String(id));
+      if (!g) return;
+      document.getElementById('admin-goal-edit-id').value = g.id;
+      document.getElementById('admin-goal-label').value = g.label;
+      document.getElementById('admin-goal-current').value = g.current;
+      document.getElementById('admin-goal-target').value = g.target;
+      document.getElementById('btn-save-goal').textContent = 'Salvar Alterações';
+    }
+
+    function deleteAdminGoal(id) {
+      state.goals = ensureGoalsArray().filter(x => String(x.id) !== String(id));
+      saveState();
+      renderGoal();
+      renderAdminGoalsList();
+      resetGoalForm();
+      toast('Meta removida.');
+      sendToSheets({ action: 'saveGoals', goals: state.goals });
     }
 
     function renderBadges() {
