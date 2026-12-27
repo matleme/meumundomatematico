@@ -784,6 +784,106 @@
     }
     .admin-section { display: none; }
     .admin-section.active { display: block; animation: fadeUp 0.2s ease; }
+
+    /* Top 10 Horizontal */
+    .top10-section {
+      margin-bottom: 22px;
+    }
+    .top10-track {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 6px 2px 12px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148,163,184,0.35) transparent;
+    }
+    .top10-track::-webkit-scrollbar { height: 6px; }
+    .top10-track::-webkit-scrollbar-thumb {
+      background: rgba(148,163,184,0.35);
+      border-radius: 99px;
+    }
+    .top10-card {
+      flex: 0 0 148px;
+      background: rgba(2, 6, 23, 0.5);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--c-color, var(--accent));
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .top10-card:hover {
+      transform: translateY(-4px);
+      background: rgba(15, 23, 42, 0.85);
+      border-color: var(--c-color, var(--accent));
+    }
+    .top10-avatar {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 1rem;
+      background: rgba(255,255,255,0.06);
+      border: 2px solid var(--c-color, var(--accent));
+      color: var(--c-color, var(--accent));
+    }
+    .top10-pos {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .top10-pos.p1 { color: #fcd34d; }
+    .top10-pos.p2 { color: #e2e8f0; }
+    .top10-pos.p3 { color: #fdba74; }
+    .top10-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top10-clan {
+      font-size: 0.7rem;
+      color: var(--c-color);
+      margin-top: 2px;
+    }
+    .top10-xp {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-top: 6px;
+      color: #f8fafc;
+    }
+
+    /* Tags de Honras e Destaques no pop-up do aluno */
+    .profile-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .profile-tag {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 99px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+    .profile-tag.highlight {
+      background: rgba(6, 182, 212, 0.15);
+      border-color: rgba(6, 182, 212, 0.4);
+      color: #67e8f9;
+    }
   </style>
 </head>
 <body>
@@ -866,33 +966,34 @@
           <div class="btn btn-primary" style="background:#f59e0b;color:#111827;">Abrir Missão ⚡</div>
         </div>
 
-        <div class="clans-grid" id="clans-grid"></div>
+        <!-- TOP 10 HORIZONTAL NA PARTE SUPERIOR -->
+        <div class="card top10-section">
+          <h2>🏆 Top 10 da Liga <span style="font-size:0.74rem;color:var(--muted);font-weight:500;">Clique em um aluno para ver o perfil</span></h2>
+          <div class="top10-track" id="top10-list"></div>
+        </div>
 
-        <div class="split-grid">
-          <div class="card">
-            <h2>🏆 Top 5 com mais XP</h2>
-            <div class="rank-list" id="top5-list"></div>
+        <!-- META MENSAL + COFRE -->
+        <div class="card" style="margin-bottom:22px;">
+          <h2>🎯 Meta Mensal da Turma</h2>
+          <div style="font-size:0.86rem;color:#cbd5e1;" id="goal-label"></div>
+          <div class="progress-bar" style="height:12px;margin-top:10px;">
+            <div class="progress-fill" id="goal-fill" style="width:0%;background:var(--accent);"></div>
           </div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;" id="goal-pct"></div>
 
-          <div class="card">
-            <h2>🎯 Meta Mensal da Turma</h2>
-            <div style="font-size:0.86rem;color:#cbd5e1;" id="goal-label"></div>
-            <div class="progress-bar" style="height:12px;margin-top:10px;">
-              <div class="progress-fill" id="goal-fill" style="width:0%;background:var(--accent);"></div>
+          <div class="vault-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <strong style="font-size:0.9rem;">🔒 Cofre da Surpresa Anual</strong>
+              <span style="font-size:0.74rem;color:#c4b5fd;font-family:'JetBrains Mono',monospace;">EM SEGREDO</span>
             </div>
-            <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;" id="goal-pct"></div>
-
-            <div class="vault-box">
-              <div style="display:flex;align-items:center;justify-content:space-between;">
-                <strong style="font-size:0.9rem;">🔒 Cofre da Surpresa Anual</strong>
-                <span style="font-size:0.74rem;color:#c4b5fd;font-family:'JetBrains Mono',monospace;">EM SEGREDO</span>
-              </div>
-              <div class="clue-item">Pista 1 (Liberada): <em>"Não envolve nota extra no boletim."</em></div>
-              <div class="clue-item locked">Pista 2: Destravada pelo clã líder no fim do 2º bimestre.</div>
-              <div class="clue-item locked">Pista 3: Destravada no fim do 3º bimestre.</div>
-            </div>
+            <div class="clue-item">Pista 1 (Liberada): <em>"Não envolve nota extra no boletim."</em></div>
+            <div class="clue-item locked">Pista 2: Destravada pelo clã líder no fim do 2º bimestre.</div>
+            <div class="clue-item locked">Pista 3: Destravada no fim do 3º bimestre.</div>
           </div>
         </div>
+
+        <!-- INFORMAÇÕES DOS CLÃS NA PARTE INFERIOR -->
+        <div class="clans-grid" id="clans-grid"></div>
       </section>
 
       <!-- ABA 2: INSÍGNIAS -->
@@ -1061,6 +1162,17 @@
     </div>
   </div>
 
+  <!-- ================= MODAL: PERFIL DO ALUNO (TOP 10) ================= -->
+  <div class="modal-overlay" id="modal-student-profile">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🏅 Perfil do Aluno</h3>
+        <button class="close-btn" onclick="closeModal('modal-student-profile')">×</button>
+      </div>
+      <div id="student-profile-content"></div>
+    </div>
+  </div>
+
   <!-- ================= MODAL: PROFESSOR (ADMIN) ================= -->
   <div class="modal-overlay" id="modal-admin">
     <div class="modal">
@@ -1084,6 +1196,10 @@
           <button class="admin-menu-btn" onclick="showAdminSection('flash', '⚡ Missão Relâmpago')">
             <span class="icon">⚡</span>
             <span>Missão Relâmpago</span>
+          </button>
+          <button class="admin-menu-btn" onclick="showAdminSection('honors', '🏅 Honras & Destaques')">
+            <span class="icon">🏅</span>
+            <span>Honras & Destaques</span>
           </button>
         </div>
       </div>
@@ -1151,6 +1267,24 @@
           </div>
         </div>
         <button class="btn btn-primary btn-full" onclick="publishFlashMission()">Salvar e Agendar Missão ⚡</button>
+      </div>
+
+      <!-- SEÇÃO 4: HONRAS & DESTAQUES DO ALUNO -->
+      <div id="admin-section-honors" class="admin-section">
+        <button class="admin-back-btn" onclick="showAdminSection('menu', '⚙️ Painel do Professor')">← Voltar ao menu</button>
+        <div class="field">
+          <label>Selecione o aluno</label>
+          <select id="admin-honor-student" onchange="loadStudentHonorsForm()"></select>
+        </div>
+        <div class="field">
+          <label>Honras ao Mérito (separe por ponto e vírgula <code>;</code>)</label>
+          <textarea id="admin-honor-input" rows="2" placeholder="Ex.: Destaque do 1º Bimestre; Melhor Organização"></textarea>
+        </div>
+        <div class="field">
+          <label>Características / Destaques do Ano (separe por ponto e vírgula <code>;</code>)</label>
+          <textarea id="admin-highlight-input" rows="2" placeholder="Ex.: Sempre ajuda os colegas; Ótimo raciocínio lógico"></textarea>
+        </div>
+        <button class="btn btn-success btn-full" onclick="saveStudentHonors()">Salvar Perfil do Aluno</button>
       </div>
     </div>
   </div>
@@ -1409,6 +1543,7 @@
       if (target) target.classList.add('active');
       document.getElementById('admin-modal-title').textContent = titleText || '⚙️ Painel do Professor';
       if (sectionKey === 'xp') toggleXpTarget();
+      if (sectionKey === 'honors') populateAdminHonorSelect();
     }
 
     function openModal(id) {
@@ -1448,9 +1583,9 @@
 
     /* ================= RENDERIZAÇÃO ================= */
     function renderAll() {
-      renderClans();
-      renderTop5();
+      renderTop10();
       renderGoal();
+      renderClans();
       renderBadges();
       renderMaterials();
       renderReport();
@@ -1488,23 +1623,107 @@
       }).join('');
     }
 
-    function renderTop5() {
-      const top = [...state.students].sort((a, b) => b.xp - a.xp).slice(0, 5);
-      document.getElementById('top5-list').innerHTML = top.map((s, idx) => {
-        const c = CLANS[s.clan];
+    function renderTop10() {
+      const top = [...state.students].sort((a, b) => b.xp - a.xp).slice(0, 10);
+      const track = document.getElementById('top10-list');
+      if (!track) return;
+
+      track.innerHTML = top.map((s, idx) => {
+        const c = CLANS[s.clan] || { name: s.clan, color: '#06b6d4', symbol: '★' };
         const cls = idx === 0 ? 'p1' : idx === 1 ? 'p2' : idx === 2 ? 'p3' : '';
+        const medal = idx === 0 ? '🥇 ' : idx === 1 ? '🥈 ' : idx === 2 ? '🥉 ' : '';
         return `
-          <div class="rank-item">
-            <div class="rank-left">
-              <div class="rank-pos ${cls}">${idx + 1}</div>
-              <div>
-                <div style="font-weight:700;font-size:0.9rem;">${s.name}</div>
-                <div style="font-size:0.75rem;color:${c.color};">${c.name}</div>
-              </div>
-            </div>
-            <div class="rank-xp">${s.xp} XP</div>
+          <div class="top10-card" style="--c-color:${c.color}" onclick="openStudentProfile(${s.id}, ${idx + 1})">
+            <div class="top10-pos ${cls}">${medal}#${idx + 1}</div>
+            <div class="top10-avatar">${c.symbol}</div>
+            <div class="top10-name" title="${s.name}">${s.name}</div>
+            <div class="top10-clan">${c.name}</div>
+            <div class="top10-xp">${s.xp} XP</div>
           </div>`;
       }).join('');
+    }
+
+    function openStudentProfile(studentId, rankPos) {
+      const s = state.students.find(x => x.id === studentId);
+      if (!s) return;
+      const c = CLANS[s.clan] || { name: s.clan, color: '#06b6d4', symbol: '★' };
+      const unlockedBadges = BADGES.filter(b => s.xp >= b.req);
+      const honors = Array.isArray(s.honors) ? s.honors : [];
+      const highlights = Array.isArray(s.highlights) ? s.highlights : [];
+
+      const badgesHtml = unlockedBadges.length
+        ? unlockedBadges.map(b => `<span class="profile-tag" style="border-color:${b.color};color:${b.color};background:${b.color}20;">★ ${b.name}</span>`).join('')
+        : '<span style="font-size:0.8rem;color:var(--muted);">Nenhuma insígnia desbloqueada ainda.</span>';
+
+      const honorsHtml = honors.length
+        ? honors.map(h => `<span class="profile-tag">🏅 ${h}</span>`).join('')
+        : '<span style="font-size:0.8rem;color:var(--muted);">Nenhuma honra registrada ainda.</span>';
+
+      const highlightsHtml = highlights.length
+        ? highlights.map(h => `<span class="profile-tag highlight">✨ ${h}</span>`).join('')
+        : '<span style="font-size:0.8rem;color:var(--muted);">Nenhum destaque registrado ainda.</span>';
+
+      document.getElementById('student-profile-content').innerHTML = `
+        <div style="text-align:center;padding:16px;border-radius:14px;background:rgba(2,6,23,0.45);border:1px solid ${c.color};margin-bottom:16px;">
+          <div style="font-size:0.78rem;font-weight:700;color:${c.color};text-transform:uppercase;">#${rankPos} no Ranking · ${c.name}</div>
+          <div style="font-size:1.35rem;font-weight:800;margin:4px 0;">${s.name}</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:1.9rem;font-weight:800;color:${c.color};">${s.xp} XP</div>
+        </div>
+
+        <div class="field">
+          <label>Insígnias desbloqueadas (${unlockedBadges.length}/${BADGES.length})</label>
+          <div class="profile-tags">${badgesHtml}</div>
+        </div>
+
+        <div class="field">
+          <label>Honras ao Mérito</label>
+          <div class="profile-tags">${honorsHtml}</div>
+        </div>
+
+        <div class="field">
+          <label>Destaques do Ano</label>
+          <div class="profile-tags">${highlightsHtml}</div>
+        </div>
+      `;
+      openModal('modal-student-profile');
+    }
+
+    function populateAdminHonorSelect() {
+      const sel = document.getElementById('admin-honor-student');
+      if (!sel) return;
+      sel.innerHTML = [...state.students]
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map(s => `<option value="${s.id}">${s.name} (${CLANS[s.clan].name})</option>`)
+        .join('');
+      loadStudentHonorsForm();
+    }
+
+    function loadStudentHonorsForm() {
+      const id = Number(document.getElementById('admin-honor-student').value);
+      const s = state.students.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('admin-honor-input').value = Array.isArray(s.honors) ? s.honors.join('; ') : '';
+      document.getElementById('admin-highlight-input').value = Array.isArray(s.highlights) ? s.highlights.join('; ') : '';
+    }
+
+    function saveStudentHonors() {
+      const id = Number(document.getElementById('admin-honor-student').value);
+      const s = state.students.find(x => x.id === id);
+      if (!s) return;
+      const honorsRaw = document.getElementById('admin-honor-input').value.trim();
+      const highlightsRaw = document.getElementById('admin-highlight-input').value.trim();
+
+      s.honors = honorsRaw ? honorsRaw.split(';').map(x => x.trim()).filter(Boolean) : [];
+      s.highlights = highlightsRaw ? highlightsRaw.split(';').map(x => x.trim()).filter(Boolean) : [];
+      saveState();
+
+      sendToSheets({
+        action: 'updateStudentProfile',
+        studentId: id,
+        honors: honorsRaw,
+        highlights: highlightsRaw
+      });
+      toast(`Perfil de ${s.name} atualizado!`);
     }
 
     function renderGoal() {
