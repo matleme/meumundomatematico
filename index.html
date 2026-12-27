@@ -1958,11 +1958,11 @@
     }
 
     function openStudentProfile(studentId, rankPos) {
-      const studentBadges = Array.isArray(s.badges) ? s.badges : [];
-      const unlockedBadges = BADGES.filter(b => studentBadges.includes(b.id));
+      const s = state.students.find(x => x.id === studentId);
       if (!s) return;
       const c = CLANS[s.clan] || { name: s.clan, color: '#06b6d4', symbol: '★' };
-      const unlockedBadges = BADGES.filter(b => s.xp >= b.req);
+      const studentBadges = Array.isArray(s.badges) ? s.badges : [];
+      const unlockedBadges = BADGES.filter(b => studentBadges.includes(b.id));
       const honors = Array.isArray(s.honors) ? s.honors : [];
       const highlights = Array.isArray(s.highlights) ? s.highlights : [];
 
