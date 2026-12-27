@@ -1026,27 +1026,24 @@
           <div class="top10-track" id="top10-list"></div>
         </div>
 
-        <!-- METAS MENSAIS (RECOLHÍVEL - INICIA FECHADO) -->
-        <div class="card collapsible-card" id="goals-collapsible-card" style="margin-bottom:18px;">
+        <!-- METAS MENSAIS & COFRE (RECOLHÍVEL - INICIA FECHADO) -->
+        <div class="card collapsible-card" id="goals-collapsible-card" style="margin-bottom:22px;">
           <div class="collapsible-header" onclick="toggleGoalsSection()">
-            <h2>🎯 Metas Mensais da Turma <span id="goals-count-badge" style="font-size:0.74rem;color:var(--muted);font-weight:500;"></span></h2>
+            <h2>🎯 Metas Mensais & 🔒 Cofre <span id="goals-count-badge" style="font-size:0.74rem;color:var(--muted);font-weight:500;"></span></h2>
             <span class="collapsible-arrow">▼</span>
           </div>
           <div class="collapsible-body">
             <div id="goals-list-container"></div>
-          </div>
-        </div>
 
-        <!-- COFRE DA SURPRESA ANUAL -->
-        <div class="card" style="margin-bottom:22px;">
-          <div class="vault-box" style="margin-top:0;">
-            <div style="display:flex;align-items:center;justify-content:space-between;">
-              <strong style="font-size:0.9rem;">🔒 Cofre da Surpresa Anual</strong>
-              <span style="font-size:0.74rem;color:#c4b5fd;font-family:'JetBrains Mono',monospace;">EM SEGREDO</span>
+            <div class="vault-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <strong style="font-size:0.9rem;">🔒 Cofre da Surpresa Anual</strong>
+                <span style="font-size:0.74rem;color:#c4b5fd;font-family:'JetBrains Mono',monospace;">EM SEGREDO</span>
+              </div>
+              <div class="clue-item">Pista 1 (Liberada): <em>"Não envolve nota extra no boletim."</em></div>
+              <div class="clue-item locked">Pista 2: Destravada pelo clã líder no fim do 2º bimestre.</div>
+              <div class="clue-item locked">Pista 3: Destravada no fim do 3º bimestre.</div>
             </div>
-            <div class="clue-item">Pista 1 (Liberada): <em>"Não envolve nota extra no boletim."</em></div>
-            <div class="clue-item locked">Pista 2: Destravada pelo clã líder no fim do 2º bimestre.</div>
-            <div class="clue-item locked">Pista 3: Destravada no fim do 3º bimestre.</div>
           </div>
         </div>
 
@@ -1821,7 +1818,9 @@
 
     function toggleGoalsSection() {
       const card = document.getElementById('goals-collapsible-card');
-      if (card) card.classList.toggle('open');
+      if (!card) return;
+      card.classList.toggle('open');
+      renderGoal();
     }
 
     function ensureGoalsArray() {
