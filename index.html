@@ -7,6 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -638,6 +644,16 @@
       0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
       100% { transform: translate(var(--dx), var(--dy)) scale(0.4) rotate(540deg); opacity: 0; }
     }
+  /* Efeito Espiral de Fibonacci na liberação da Missão Relâmpago */
+    #fib-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      pointer-events: none;
+      display: none;
+    }
+    #fib-overlay.active { display: block; }
+    #fib-canvas { width: 100%; height: 100%; }
   </style>
 </head>
 <body>
@@ -947,6 +963,26 @@
           <button class="btn btn-danger" onclick="adjustXp(-1)">− Retirar XP</button>
         </div>
       </div>
+
+      <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);">
+        <strong style="font-size:0.9rem;display:block;margin-bottom:10px;">⚡ Agendar / Publicar Missão Relâmpago</strong>
+        <div class="field"><label>Título</label><input id="admin-flash-title" placeholder="Ex.: Desafio dos Sistemas Lineares"/></div>
+        <div class="field">
+          <label>Enunciado (aceita LaTeX, ex.: <code>$x+y=10$</code> ou <code>$$\frac{x}{2}=4$$</code>)</label>
+          <textarea id="admin-flash-desc" rows="3" placeholder="Resolva o sistema $x+y=14$ e $x-y=4$..."></textarea>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Data e hora de liberação</label>
+            <input id="admin-flash-start" type="datetime-local"/>
+          </div>
+          <div class="field">
+            <label>Duração (em minutos)</label>
+            <input id="admin-flash-minutes" type="number" value="5" min="1"/>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="publishFlashMission()">Salvar e Agendar Missão ⚡</button>
+      </div>
     </div>
   </div>
 
@@ -966,6 +1002,7 @@
 
   <div id="toast-container"></div>
   <div class="confetti-burst" id="confetti-layer"></div>
+  <div id="fib-overlay"><canvas id="fib-canvas"></canvas></div>
 
   <script>
     /* ================= CONFIGURAÇÃO DOS 6 ACESSOS ================= */
@@ -1017,14 +1054,16 @@
       ],
       flashMission: {
         title:'Desafio Relâmpago: Sistemas Lineares',
-        desc:'Resolva o sistema x + y = 14 e x − y = 4 no caderno, tire uma foto nítida e anexe antes que a areia acabe!',
+        desc:'Resolva o sistema $$x + y = 14$$ e $$x - y = 4$$ no caderno, tire uma foto nítida e anexe antes que a areia acabe!',
         durationSec: 300,
+        startTs: 0,
+        endTs: 0,
         submissions: []
       },
       goal: { label:'Entregar 80% das listas do mês até sexta (+60 XP para todos os clãs)', current:64, target:80 }
     };
 
-    const API_URL = 'https://script.google.com/macros/s/AKfycbyHUKnld1Biigl-qTV7IiUJCA82D5aUn6sAhwH3-NQG9lhLS97Tv5ESVNgjlkwGjIUs/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyUoqsXFOOpdTIcankHlgUBVquQff0bHkVESgX60eYQDefHPdAgJSLIi2NWGCdjQZvV/exec';
 
     let state = JSON.parse(localStorage.getItem('liga_mat_state') || 'null') || DEFAULT_STATE;
     let session = null;
@@ -1210,6 +1249,7 @@
       renderMaterials();
       renderReport();
       renderSuggestions();
+      checkFlashBannerVisibility();
     }
 
     function getClanTotalXp(clanId) {
@@ -1329,17 +1369,127 @@
         </div>`;
     }
 
-    /* ================= MISSÃO RELÂMPAGO + AMPULHETA ================= */
+    /* ================= MISSÃO RELÂMPAGO + AGENDAMENTO + FIBONACCI ================= */
+    let lastAnnouncedFlashStart = 0;
+
+    function checkFlashBannerVisibility() {
+      const banner = document.getElementById('flash-banner');
+      if (!banner) return;
+      const fm = state.flashMission || {};
+      const now = Date.now();
+      const isLive = fm.startTs > 0 && fm.endTs > 0 && now >= fm.startTs && now < fm.endTs;
+
+      banner.style.display = isLive ? 'flex' : 'none';
+      if (isLive) {
+        document.getElementById('flash-banner-title').textContent = fm.title || 'Missão Relâmpago';
+        if (session && lastAnnouncedFlashStart !== fm.startTs) {
+          lastAnnouncedFlashStart = fm.startTs;
+          playFibonacciLaunchEffect();
+        }
+      }
+    }
+
+    setInterval(checkFlashBannerVisibility, 1000);
+
+    function playSurpriseSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ac = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ac.currentTime + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.18, ac.currentTime + idx * 0.14 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + idx * 0.14 + 0.45);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(ac.currentTime + idx * 0.14);
+          osc.stop(ac.currentTime + idx * 0.14 + 0.48);
+        });
+      } catch (e) {}
+    }
+
+    function playFibonacciLaunchEffect() {
+      playSurpriseSound();
+      const overlay = document.getElementById('fib-overlay');
+      const c = document.getElementById('fib-canvas');
+      const g = c.getContext('2d');
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+      overlay.classList.add('active');
+
+      const startX = 24, startY = c.height - 24;
+      const endX = c.width / 2, endY = c.height / 2;
+      const duration = 2000;
+      const startTime = performance.now();
+
+      function frame(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        g.clearRect(0, 0, c.width, c.height);
+
+        const steps = 120;
+        const maxAngle = Math.PI * 2.5;
+        g.beginPath();
+        for (let i = 0; i <= steps * t; i++) {
+          const p = i / steps;
+          const angle = p * maxAngle;
+          const radius = (1 - p) * Math.hypot(endX - startX, endY - startY) * 0.42;
+          const bx = startX + (endX - startX) * p;
+          const by = startY + (endY - startY) * p;
+          const x = bx + Math.cos(angle) * radius * (1 - p);
+          const y = by - Math.sin(angle) * radius * (1 - p);
+          if (i === 0) g.moveTo(x, y);
+          else g.lineTo(x, y);
+        }
+        g.strokeStyle = `rgba(245, 158, 11, ${1 - t * 0.25})`;
+        g.lineWidth = 4;
+        g.shadowColor = '#f59e0b';
+        g.shadowBlur = 18;
+        g.stroke();
+
+        const cx = startX + (endX - startX) * t;
+        const cy = startY + (endY - startY) * t;
+        g.beginPath();
+        g.arc(cx, cy, 8 + t * 8, 0, Math.PI * 2);
+        g.fillStyle = '#fcd34d';
+        g.fill();
+
+        if (t < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          setTimeout(() => overlay.classList.remove('active'), 250);
+          toast('⚡ Nova Missão Relâmpago liberada!');
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
     function openFlashMission() {
+      const fm = state.flashMission;
+      const now = Date.now();
+      if (!fm.endTs || now >= fm.endTs) {
+        return toast('Nenhuma Missão Relâmpago ativa no momento.');
+      }
+
       openModal('modal-flash');
-      document.getElementById('flash-desc').textContent = state.flashMission.desc;
-      flashRemaining = state.flashMission.durationSec;
-      updateHourglass();
-      if (flashInterval) clearInterval(flashInterval);
-      flashInterval = setInterval(() => {
-        if (flashRemaining > 0) flashRemaining--;
+      const descEl = document.getElementById('flash-desc');
+      descEl.innerHTML = fm.desc;
+      if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([descEl]);
+
+      const tick = () => {
+        flashRemaining = Math.max(0, Math.floor((fm.endTs - Date.now()) / 1000));
         updateHourglass();
-      }, 1000);
+        if (flashRemaining <= 0) {
+          clearInterval(flashInterval);
+          toast('Tempo esgotado!');
+        }
+      };
+      tick();
+      if (flashInterval) clearInterval(flashInterval);
+      flashInterval = setInterval(tick, 1000);
 
       const canSee = session && (session.role === 'admin' || session.role === 'coord');
       document.getElementById('flash-submissions-box').style.display = canSee ? 'block' : 'none';
@@ -1350,7 +1500,7 @@
       const m = String(Math.floor(flashRemaining / 60)).padStart(2, '0');
       const s = String(flashRemaining % 60).padStart(2, '0');
       document.getElementById('flash-timer').textContent = `${m}:${s}`;
-      const ratio = flashRemaining / state.flashMission.durationSec;
+      const ratio = state.flashMission.durationSec > 0 ? flashRemaining / state.flashMission.durationSec : 0;
       const topH = Math.round(37 * ratio);
       const botH = Math.round(37 * (1 - ratio));
       document.getElementById('sand-top').setAttribute('y', 14 + (37 - topH));
@@ -1358,6 +1508,31 @@
       document.getElementById('sand-bot').setAttribute('y', 92 - botH);
       document.getElementById('sand-bot').setAttribute('height', botH);
       document.getElementById('sand-stream').style.opacity = flashRemaining > 0 ? 1 : 0;
+    }
+
+    function publishFlashMission() {
+      const title = document.getElementById('admin-flash-title').value.trim();
+      const desc = document.getElementById('admin-flash-desc').value.trim();
+      const startVal = document.getElementById('admin-flash-start').value;
+      const minutes = Math.max(1, parseInt(document.getElementById('admin-flash-minutes').value || '5', 10));
+      if (!title || !desc) return toast('Preencha o título e o enunciado da missão.');
+
+      const startTs = startVal ? new Date(startVal).getTime() : Date.now();
+      const durationSec = minutes * 60;
+      const endTs = startTs + durationSec * 1000;
+
+      state.flashMission.title = title;
+      state.flashMission.desc = desc;
+      state.flashMission.durationSec = durationSec;
+      state.flashMission.startTs = startTs;
+      state.flashMission.endTs = endTs;
+      saveState();
+
+      sendToSheets({ action: 'setFlashMission', title, desc, durationSec, startTs, endTs });
+      checkFlashBannerVisibility();
+      toast('Missão Relâmpago agendada com sucesso!');
+      document.getElementById('admin-flash-title').value = '';
+      document.getElementById('admin-flash-desc').value = '';
     }
 
     function fileToBase64(file) {
