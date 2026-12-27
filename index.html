@@ -1024,6 +1024,8 @@
       goal: { label:'Entregar 80% das listas do mês até sexta (+60 XP para todos os clãs)', current:64, target:80 }
     };
 
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyHUKnld1Biigl-qTV7IiUJCA82D5aUn6sAhwH3-NQG9lhLS97Tv5ESVNgjlkwGjIUs/exec';
+
     let state = JSON.parse(localStorage.getItem('liga_mat_state') || 'null') || DEFAULT_STATE;
     let session = null;
     let flashInterval = null;
@@ -1031,6 +1033,34 @@
 
     function saveState() {
       localStorage.setItem('liga_mat_state', JSON.stringify(state));
+    }
+
+    async function syncFromSheets() {
+      try {
+        const res = await fetch(API_URL);
+        const json = await res.json();
+        if (json.ok && json.data) {
+          state = json.data;
+          saveState();
+          renderAll();
+        }
+      } catch (err) {
+        toast('Modo offline: exibindo últimos dados salvos.');
+      }
+    }
+
+    async function sendToSheets(payload) {
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } catch (err) {
+        toast('Erro ao sincronizar com a planilha.');
+        return null;
+      }
     }
 
     /* ================= INTRO CANVAS + ZOOM ================= */
@@ -1116,6 +1146,7 @@
 
       renderAll();
       toast(`Bem-vindo(a)! ${session.label}`);
+      syncFromSheets();
     }
 
     function logout() {
@@ -1329,17 +1360,46 @@
       document.getElementById('sand-stream').style.opacity = flashRemaining > 0 ? 1 : 0;
     }
 
-    function submitFlashMission() {
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function submitFlashMission() {
       const name = document.getElementById('flash-name').value.trim();
       const clan = document.getElementById('flash-clan').value;
       const fileInput = document.getElementById('flash-file');
       if (!name) return toast('Informe seu nome para enviar.');
-      const fileName = fileInput.files[0] ? fileInput.files[0].name : 'Sem anexo';
+
+      const file = fileInput.files[0];
+      const fileName = file ? file.name : 'Sem anexo';
+      let fileBase64 = '';
+      let mimeType = '';
+
+      if (file) {
+        toast('Enviando anexo...');
+        fileBase64 = await fileToBase64(file);
+        mimeType = file.type;
+      }
+
       const now = new Date();
-      state.flashMission.submissions.push({
-        name, clan, fileName,
+      const submission = {
+        action: 'submitFlashMission',
+        name, clan, fileName, fileBase64, mimeType,
         time: now.toLocaleTimeString('pt-BR'),
         ts: now.getTime()
+      };
+
+      const res = await sendToSheets(submission);
+      state.flashMission.submissions.push({
+        name, clan, fileName,
+        fileUrl: res && res.fileUrl ? res.fileUrl : '',
+        time: submission.time,
+        ts: submission.ts
       });
       state.flashMission.submissions.sort((a, b) => a.ts - b.ts);
       saveState();
@@ -1363,13 +1423,15 @@
       const name = document.getElementById('new-student-name').value.trim();
       const clan = document.getElementById('new-student-clan').value;
       if (!name) return toast('Digite o nome do aluno.');
-      state.students.push({ id: Date.now(), name, clan, xp: 0 });
+      const id = Date.now();
+      state.students.push({ id, name, clan, xp: 0 });
       saveState();
       document.getElementById('new-student-name').value = '';
       renderAll();
       burstConfetti(CLANS[clan].color);
       toast(`${name} entrou em ${CLANS[clan].name}!`);
       toggleXpTarget();
+      sendToSheets({ action: 'addStudent', id, name, clan });
     }
 
     function toggleXpTarget() {
@@ -1394,15 +1456,32 @@
 
       const dateStr = new Date().toLocaleString('pt-BR', { dateStyle:'short', timeStyle:'short' });
 
+      let typeLabel = '';
+      let targetLabel = '';
+
       if (scope === 'clan') {
+        typeLabel = 'Clã';
+        targetLabel = CLANS[targetVal].name;
         state.students.filter(s => s.clan === targetVal).forEach(s => { s.xp = Math.max(0, s.xp + amount); });
-        state.logs.unshift({ date: dateStr, type: 'Clã', target: CLANS[targetVal].name, amount, reason });
+        state.logs.unshift({ date: dateStr, type: typeLabel, target: targetLabel, amount, reason });
       } else {
         const s = state.students.find(x => x.id === Number(targetVal));
         if (!s) return;
+        typeLabel = 'Individual';
+        targetLabel = s.name;
         s.xp = Math.max(0, s.xp + amount);
-        state.logs.unshift({ date: dateStr, type: 'Individual', target: s.name, amount, reason });
+        state.logs.unshift({ date: dateStr, type: typeLabel, target: targetLabel, amount, reason });
       }
+      sendToSheets({
+        action: 'adjustXp',
+        scope,
+        targetId: targetVal,
+        amount,
+        date: dateStr,
+        typeLabel,
+        targetLabel,
+        reason
+      });
       saveState();
       renderAll();
       toast(`XP atualizado: ${amount > 0 ? '+' : ''}${amount} XP`);
@@ -1415,11 +1494,13 @@
       const topic = document.getElementById('mat-topic').value.trim() || 'Geral';
       const link = document.getElementById('mat-link').value.trim() || '#';
       if (!title) return toast('Informe o título do material.');
-      state.materials.unshift({ date: new Date().toLocaleDateString('pt-BR'), title, topic, link });
+      const date = new Date().toLocaleDateString('pt-BR');
+      state.materials.unshift({ date, title, topic, link });
       saveState();
       renderMaterials();
       closeModal('modal-material');
       toast('Material publicado!');
+      sendToSheets({ action: 'addMaterial', date, title, topic, link });
     }
 
     function submitSuggestion() {
@@ -1427,11 +1508,13 @@
       const clan = document.getElementById('sug-clan').value;
       const text = document.getElementById('sug-text').value.trim();
       if (!text) return toast('Escreva uma sugestão antes de enviar.');
-      state.suggestions.unshift({ author, clan, text, date: new Date().toLocaleDateString('pt-BR') });
+      const date = new Date().toLocaleDateString('pt-BR');
+      state.suggestions.unshift({ author, clan, text, date });
       saveState();
       renderSuggestions();
       document.getElementById('sug-text').value = '';
       toast('Sugestão enviada! Obrigado por participar.');
+      sendToSheets({ action: 'submitSuggestion', author, clan, text, date });
     }
   </script>
 </body>
