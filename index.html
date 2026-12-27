@@ -32,10 +32,13 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       height: 100%;
-      background: var(--bg);
+      background: var(--bg-gradient, var(--bg));
+      background-color: var(--bg);
+      background-attachment: fixed;
       color: var(--text);
       font-family: 'Inter', system-ui, sans-serif;
       overflow-x: hidden;
+      transition: background-color 0.5s ease;
     }
 
     /* ================= TELA 0: INTRODUÇÃO CINEMATOGRÁFICA ================= */
@@ -1142,10 +1145,30 @@
     };
 
     const CLANS = {
-      hipatia: { id:'hipatia', name:'Ordem de Hipátia', color:'#06b6d4', symbol:'△', rep:'A definir', trait:'+10 XP em atividades com desenhos, esquemas ou organização visual caprichada.' },
-      ada:     { id:'ada',     name:'Clã de Ada',       color:'#8b5cf6', symbol:'{}', rep:'A definir', trait:'1ª Pergunta Grátis: valide se o 1º passo de uma questão está certo.' },
-      euler:   { id:'euler',   name:'Aliança de Euler', color:'#f59e0b', symbol:'∑', rep:'A definir', trait:'Escudo de Prazo: +1 dia extra para entregar 1 lista por bimestre.' },
-      gauss:   { id:'gauss',   name:'Legião de Gauss',  color:'#10b981', symbol:'∞', rep:'A definir', trait:'+10 XP toda vez que alguém do clã for ao quadro explicar/tentar uma questão.' }
+      hipatia: {
+        id:'hipatia', name:'Ordem de Hipátia', color:'#06b6d4', symbol:'△', rep:'A definir',
+        bg:'#071923', cardBg:'rgba(10, 38, 52, 0.72)',
+        gradient:'radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.22), transparent 45%), #071923',
+        trait:'+10 XP em atividades com desenhos, esquemas ou organização visual caprichada.'
+      },
+      ada: {
+        id:'ada', name:'Clã de Ada', color:'#8b5cf6', symbol:'{}', rep:'A definir',
+        bg:'#120c24', cardBg:'rgba(28, 19, 54, 0.72)',
+        gradient:'radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.22), transparent 45%), #120c24',
+        trait:'1ª Pergunta Grátis: valide se o 1º passo de uma questão está certo.'
+      },
+      euler: {
+        id:'euler', name:'Aliança de Euler', color:'#f59e0b', symbol:'∑', rep:'A definir',
+        bg:'#1c1406', cardBg:'rgba(43, 30, 10, 0.72)',
+        gradient:'radial-gradient(circle at 15% 15%, rgba(245, 158, 11, 0.20), transparent 45%), #1c1406',
+        trait:'Escudo de Prazo: +1 dia extra para entregar 1 lista por bimestre.'
+      },
+      gauss: {
+        id:'gauss', name:'Legião de Gauss', color:'#10b981', symbol:'∞', rep:'A definir',
+        bg:'#061b15', cardBg:'rgba(10, 42, 33, 0.72)',
+        gradient:'radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.22), transparent 45%), #061b15',
+        trait:'+10 XP toda vez que alguém do clã for ao quadro explicar/tentar uma questão.'
+      }
     };
 
     const BADGES = [
@@ -1301,9 +1324,13 @@
       document.getElementById('login-screen').classList.remove('active');
       document.getElementById('app').classList.add('active');
 
-      const accent = session.clanId ? CLANS[session.clanId].color : '#06b6d4';
+      const clanTheme = session.clanId ? CLANS[session.clanId] : null;
+      const accent = clanTheme ? clanTheme.color : '#06b6d4';
       document.documentElement.style.setProperty('--accent', accent);
       document.documentElement.style.setProperty('--accent-soft', accent + '26');
+      document.documentElement.style.setProperty('--bg', clanTheme ? clanTheme.bg : '#0f172a');
+      document.documentElement.style.setProperty('--bg-card', clanTheme ? clanTheme.cardBg : 'rgba(30, 41, 59, 0.72)');
+      document.documentElement.style.setProperty('--bg-gradient', clanTheme ? clanTheme.gradient : 'none');
       document.getElementById('header-symbol').textContent = session.clanId ? CLANS[session.clanId].symbol : 'π';
       document.getElementById('header-role').textContent = session.label;
       document.getElementById('btn-admin').style.display = session.role === 'admin' ? 'inline-flex' : 'none';
@@ -1316,6 +1343,11 @@
 
     function logout() {
       session = null;
+      document.documentElement.style.setProperty('--accent', '#06b6d4');
+      document.documentElement.style.setProperty('--accent-soft', 'rgba(6, 182, 212, 0.15)');
+      document.documentElement.style.setProperty('--bg', '#0f172a');
+      document.documentElement.style.setProperty('--bg-card', 'rgba(30, 41, 59, 0.72)');
+      document.documentElement.style.setProperty('--bg-gradient', 'none');
       document.getElementById('app').classList.remove('active');
       document.getElementById('login-screen').classList.add('active');
       document.getElementById('access-key-input').value = '';
