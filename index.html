@@ -826,7 +826,30 @@
       padding: 16px;
       text-align: center;
     }
-    .badge-card svg { width: 58px; height: 58px; margin-bottom: 10px; }
+    .badge-icon-wrap {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .badge-icon-wrap svg {
+      width: 64px;
+      height: 64px;
+      display: block;
+    }
+    .badge-icon-emoji {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      line-height: 1;
+      pointer-events: none;
+    }
     .badge-card h3 { font-size: 0.9rem; margin-bottom: 4px; }
     .badge-card p { font-size: 0.76rem; color: var(--muted); line-height: 1.4; }
     .badge-card.locked { opacity: 0.4; filter: grayscale(0.8); }
@@ -2124,10 +2147,12 @@
       if (badgesGrid) {
         badgesGrid.innerHTML = BADGES.map(b => `
           <div class="badge-card" style="border-top:3px solid ${b.color};">
+            <div class="badge-icon-wrap">
             <svg viewBox="0 0 64 64" fill="none">
               <polygon points="32,4 58,19 58,45 32,60 6,45 6,19" fill="${b.color}22" stroke="${b.color}" stroke-width="2.5"/>
-              <text x="32" y="39" text-anchor="middle" font-size="22">${b.icon}</text>
             </svg>
+            <span class="badge-icon-emoji">${b.icon}</span>
+          </div>
             <h3>${b.name}</h3>
             <p>${b.desc}</p>
           </div>`).join('');
@@ -2580,10 +2605,12 @@
         const unlocked = count > 0;
         return `
         <div class="badge-card ${unlocked ? '' : 'locked'}">
-          <svg viewBox="0 0 64 64" fill="none">
-            <polygon points="32,4 58,19 58,45 32,60 6,45 6,19" fill="${b.color}22" stroke="${b.color}" stroke-width="2.5"/>
-            <text x="32" y="39" text-anchor="middle" font-size="22">${b.icon}</text>
-          </svg>
+          <div class="badge-icon-wrap">
+            <svg viewBox="0 0 64 64" fill="none">
+              <polygon points="32,4 58,19 58,45 32,60 6,45 6,19" fill="${b.color}22" stroke="${b.color}" stroke-width="2.5"/>
+            </svg>
+            <span class="badge-icon-emoji">${b.icon}</span>
+          </div>
           <h3>${b.name}</h3>
           <p>${b.desc}<br><strong>${count} aluno${count === 1 ? '' : 's'} conquist${count === 1 ? 'ou' : 'aram'}</strong></p>
         </div>`;
