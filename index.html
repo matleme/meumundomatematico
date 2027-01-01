@@ -214,8 +214,83 @@
       margin-bottom: 5px;
     }
 
-    /* Botão no canto inferior direito */
-    .showcase-toggle-btn {
+    /* ================= BARRA DE NAVEGAÇÃO E TELAS DO MODO APRESENTAÇÃO ================= */
+    .showcase-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 12;
+      display: flex;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 99px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #login-screen.showcase-mode .showcase-nav {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+    .showcase-nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 99px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s, color 0.2s;
+    }
+    .showcase-nav-btn:hover { color: #f8fafc; }
+    .showcase-nav-btn.active {
+      background: rgba(6, 182, 212, 0.2);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.45);
+    }
+
+    /* Painéis de Insígnias e Benefícios dentro da tela de login */
+    .showcase-panel {
+      position: fixed;
+      inset: 0;
+      z-index: 8;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 46px 24px 96px;
+      overflow-y: auto;
+      background: radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.16), transparent 52%), #0b1120;
+      animation: fadeUp 0.28s ease;
+    }
+    #login-screen.showcase-mode .showcase-panel.active {
+      display: flex;
+    }
+    .showcase-panel-inner {
+      width: min(100%, 1080px);
+    }
+    .showcase-panel-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .showcase-panel-header h2 {
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .showcase-panel-header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
       position: fixed;
       right: 22px;
       bottom: 22px;
@@ -1336,6 +1411,35 @@
       </div>
     </div>
 
+    <!-- PAINEL: APRESENTAÇÃO DAS INSÍGNIAS -->
+    <div class="showcase-panel" id="showcase-panel-badges">
+      <div class="showcase-panel-inner">
+        <div class="showcase-panel-header">
+          <h2>🏅 Conquistas & Insígnias</h2>
+          <p>Desbloqueie medalhas ao longo do ano com organização, participação e trabalho em equipe.</p>
+        </div>
+        <div class="badges-grid" id="showcase-badges-grid"></div>
+      </div>
+    </div>
+
+    <!-- PAINEL: APRESENTAÇÃO DOS BENEFÍCIOS (TROCAR XP) -->
+    <div class="showcase-panel" id="showcase-panel-rewards">
+      <div class="showcase-panel-inner">
+        <div class="showcase-panel-header">
+          <h2>🛒 Trocar XP por Benefícios</h2>
+          <p>Acumule XP nas aulas e Missões Relâmpago para trocar por vantagens no dia a dia da turma.</p>
+        </div>
+        <div class="rewards-grid" id="showcase-rewards-grid"></div>
+      </div>
+    </div>
+
+    <!-- BARRA DE NAVEGAÇÃO ENTRE CLÃS / INSÍGNIAS / BENEFÍCIOS -->
+    <div class="showcase-nav" id="showcase-nav">
+      <button type="button" class="showcase-nav-btn active" data-view="clans" onclick="switchShowcaseView('clans')">🛡️ Clãs</button>
+      <button type="button" class="showcase-nav-btn" data-view="badges" onclick="switchShowcaseView('badges')">🏅 Insígnias</button>
+      <button type="button" class="showcase-nav-btn" data-view="rewards" onclick="switchShowcaseView('rewards')">🛒 Benefícios XP</button>
+    </div>
+
     <button class="showcase-toggle-btn" id="showcase-toggle-btn" onclick="toggleClanShowcase()">
       ✨ Conhecer os Clãs
     </button>
@@ -1988,11 +2092,55 @@
       if (e.key === 'Enter') attemptLogin();
     });
 
+    function renderShowcaseContent() {
+      const badgesGrid = document.getElementById('showcase-badges-grid');
+      if (badgesGrid) {
+        badgesGrid.innerHTML = BADGES.map(b => `
+          <div class="badge-card" style="border-top:3px solid ${b.color};">
+            <svg viewBox="0 0 64 64" fill="none">
+              <polygon points="32,4 58,19 58,45 32,60 6,45 6,19" fill="${b.color}22" stroke="${b.color}" stroke-width="2.5"/>
+              <text x="32" y="39" text-anchor="middle" font-size="22">${b.icon}</text>
+            </svg>
+            <h3>${b.name}</h3>
+            <p>${b.desc}</p>
+          </div>`).join('');
+      }
+
+      const rewardsGrid = document.getElementById('showcase-rewards-grid');
+      if (rewardsGrid) {
+        rewardsGrid.innerHTML = REWARDS.map(r => `
+          <div class="reward-card" style="--r-color:${r.color}">
+            <div class="reward-top">
+              <div class="reward-icon">${r.icon}</div>
+              <div>
+                <div class="reward-title">${r.title}</div>
+                <div class="reward-desc">${r.desc}</div>
+              </div>
+            </div>
+            <div class="reward-cost">${r.cost} XP</div>
+          </div>`).join('');
+      }
+    }
+
+    function switchShowcaseView(view) {
+      document.querySelectorAll('#showcase-nav .showcase-nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.view === view);
+      });
+      document.getElementById('showcase-panel-badges').classList.toggle('active', view === 'badges');
+      document.getElementById('showcase-panel-rewards').classList.toggle('active', view === 'rewards');
+    }
+
     function toggleClanShowcase() {
       const screen = document.getElementById('login-screen');
       const btn = document.getElementById('showcase-toggle-btn');
       const active = screen.classList.toggle('showcase-mode');
       btn.textContent = active ? '← Voltar ao Login' : '✨ Conhecer os Clãs';
+      if (active) {
+        renderShowcaseContent();
+        switchShowcaseView('clans');
+      } else {
+        switchShowcaseView('clans');
+      }
     }
 
     function attemptLogin() {
