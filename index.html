@@ -1125,6 +1125,12 @@
       border-color: var(--b-color, var(--accent));
       color: #f8fafc;
     }
+    .badge-toggle-btn.selected {
+    background: color-mix(in srgb, var(--b-color, var(--accent)) 22%, transparent);
+    border-color: var(--b-color, var(--accent));
+    color: #ffffff;
+    box-shadow: 0 0 12px -4px var(--b-color, var(--accent));
+  }
     /* ================= LOJA: TROCAR XP ================= */
     .rewards-grid {
       display: grid;
@@ -1420,11 +1426,14 @@
         <div class="card">
           <h2>🛒 Trocar XP por Benefícios</h2>
           <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px;">
-            Accumule XP nas aulas e Missões Relâmpago e troque com o professor por vantagens no dia a dia da turma! O valor é descontado do seu XP individual ao confirmar a troca.
+            Acumule XP nas aulas e Missões Relâmpago e troque com o professor por vantagens no dia a dia da turma! O valor é descontado do seu XP individual ao confirmar a troca.
           </p>
           <div class="rewards-grid" id="rewards-grid"></div>
         </div>
       </section>
+
+      <!-- ABA 3: MATERIAIS -->
+      <section class="tab-panel" id="tab-materials">
         <div class="card">
           <h2>
             <span>📚 Listas Adicionais & Material de Apoio</span>
@@ -1504,8 +1513,8 @@
         <h3>🔎 Visualizador de XP Individual</h3>
         <button class="close-btn" onclick="closeModal('modal-my-xp')">×</button>
       </div>
-      <div class="row-2">
-        <div class="field">
+      <div class="row-2" id="my-xp-row">
+        <div class="field" id="my-xp-clan-field">
           <label>1. Selecione seu clã</label>
           <select id="my-xp-clan-filter" onchange="populateMyXpStudents()">
             <option value="all">Todos os clãs</option>
@@ -1516,7 +1525,7 @@
           </select>
         </div>
         <div class="field">
-          <label>2. Selecione seu nome</label>
+          <label id="my-xp-name-label">2. Selecione seu nome</label>
           <select id="my-xp-select" onchange="renderMyXp()"></select>
         </div>
       </div>
@@ -1750,7 +1759,11 @@
           <button class="btn btn-ghost" onclick="resetGoalForm()">Limpar Campos</button>
         </div>
 
-        <!-- SEÇÃO 6: TROCAR XP (APENAS ALUNOS COM SALDO SUFICIENTE) -->
+        <strong style="font-size:0.84rem;display:block;margin-bottom:8px;">Metas cadastradas</strong>
+        <div id="admin-goals-list"></div>
+      </div>
+
+      <!-- SEÇÃO 6: TROCAR XP (APENAS ALUNOS COM SALDO SUFICIENTE) -->
       <div id="admin-section-trades" class="admin-section">
         <button class="admin-back-btn" onclick="showAdminSection('menu', '⚙️ Painel do Professor')">← Voltar ao menu</button>
         <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">
@@ -1758,6 +1771,8 @@
         </p>
         <div class="admin-trade-list" id="admin-trade-list"></div>
       </div>
+    </div>
+  </div>
 
   <!-- ================= MODAL: ANEXAR MATERIAL ================= -->
   <div class="modal-overlay" id="modal-material">
@@ -1836,6 +1851,9 @@
       { id:'r7', icon:'📝', title:'Segunda Chance de Lista', cost:200, color:'#ef4444', desc:'Reentregar 1 lista com atraso ou refazer 1 questão errada para recuperar pontos.' },
       { id:'r8', icon:'👑', title:'Monitor(a) por 1 Aula', cost:250, color:'#eab308', desc:'Ajudar o professor a conduzir uma atividade ou desafio e ganhar destaque no mural.' }
     ];
+
+    const DEFAULT_STATE = {
+      students: [
       students: [
         { id:1, name:'Ana Clara',     clan:'hipatia', xp:260 },
         { id:2, name:'Rafael Mendes', clan:'hipatia', xp:180 },
@@ -2517,8 +2535,22 @@
     /* ================= VISUALIZADOR INDIVIDUAL ================= */
     function populateMyXpSelect() {
       const clanFilter = document.getElementById('my-xp-clan-filter');
-      // Se entrou pela chave de um clã, já pré-seleciona o clã automaticamente
-      clanFilter.value = (session && session.clanId) ? session.clanId : 'all';
+      const clanField = document.getElementById('my-xp-clan-field');
+      const nameLabel = document.getElementById('my-xp-name-label');
+      const row = document.getElementById('my-xp-row');
+      const isClanSession = Boolean(session && session.clanId);
+
+      if (isClanSession) {
+        clanFilter.value = session.clanId;
+        clanField.style.display = 'none';
+        row.style.gridTemplateColumns = '1fr';
+        nameLabel.textContent = 'Selecione seu nome';
+      } else {
+        clanFilter.value = 'all';
+        clanField.style.display = 'block';
+        row.style.gridTemplateColumns = '';
+        nameLabel.textContent = '2. Selecione seu nome';
+      }
       populateMyXpStudents();
     }
 
