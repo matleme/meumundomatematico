@@ -1125,11 +1125,129 @@
       border-color: var(--b-color, var(--accent));
       color: #f8fafc;
     }
-    .badge-toggle-btn.selected {
-      background: color-mix(in srgb, var(--b-color, var(--accent)) 22%, transparent);
-      border-color: var(--b-color, var(--accent));
-      color: #ffffff;
-      box-shadow: 0 0 12px -4px var(--b-color, var(--accent));
+    /* ================= LOJA: TROCAR XP ================= */
+    .rewards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .reward-card {
+      background: rgba(2, 6, 23, 0.48);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--r-color, var(--accent));
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .reward-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--r-color, var(--accent));
+    }
+    .reward-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .reward-icon {
+      font-size: 1.55rem;
+      line-height: 1;
+    }
+    .reward-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+    .reward-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.42;
+    }
+    .reward-cost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--r-color, var(--accent));
+      background: color-mix(in srgb, var(--r-color, var(--accent)) 18%, transparent);
+      border: 1px solid color-mix(in srgb, var(--r-color, var(--accent)) 45%, transparent);
+    }
+
+    /* Lista de trocas no Painel do Professor */
+    .admin-trade-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .admin-trade-row {
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      gap: 12px;
+      align-items: center;
+      background: rgba(2, 6, 23, 0.5);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--c-color, var(--accent));
+      border-radius: 12px;
+      padding: 12px;
+    }
+    @media (max-width: 600px) {
+      .admin-trade-row { grid-template-columns: 1fr; }
+    }
+    .admin-trade-student {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .admin-trade-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--c-color, var(--accent));
+      border: 2px solid var(--c-color, var(--accent));
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .admin-trade-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .trade-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(15, 23, 42, 0.8);
+      color: #f8fafc;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.12s;
+      font-family: inherit;
+    }
+    .trade-chip-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
     }
   </style>
 </head>
@@ -1239,6 +1357,7 @@
     <nav class="tabs">
       <button class="tab-btn active" data-tab="overview">Visão Geral</button>
       <button class="tab-btn" data-tab="badges">Insígnias</button>
+      <button class="tab-btn" data-tab="rewards">Trocar XP</button>
       <button class="tab-btn" data-tab="materials">Listas & Materiais</button>
       <button class="tab-btn" data-tab="report">Relatório de XP</button>
       <button class="tab-btn" data-tab="suggestions">Sugestões</button>
@@ -1296,8 +1415,16 @@
         </div>
       </section>
 
-      <!-- ABA 3: MATERIAIS -->
-      <section class="tab-panel" id="tab-materials">
+      <!-- ABA: TROCAR XP -->
+      <section class="tab-panel" id="tab-rewards">
+        <div class="card">
+          <h2>🛒 Trocar XP por Benefícios</h2>
+          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px;">
+            Accumule XP nas aulas e Missões Relâmpago e troque com o professor por vantagens no dia a dia da turma! O valor é descontado do seu XP individual ao confirmar a troca.
+          </p>
+          <div class="rewards-grid" id="rewards-grid"></div>
+        </div>
+      </section>
         <div class="card">
           <h2>
             <span>📚 Listas Adicionais & Material de Apoio</span>
@@ -1496,6 +1623,10 @@
             <span class="icon">🎯</span>
             <span>Metas da Turma</span>
           </button>
+          <button class="admin-menu-btn" onclick="showAdminSection('trades', '🛒 Trocas Disponíveis (XP)')">
+            <span class="icon">🛒</span>
+            <span>Trocar XP</span>
+          </button>
         </div>
       </div>
 
@@ -1619,11 +1750,14 @@
           <button class="btn btn-ghost" onclick="resetGoalForm()">Limpar Campos</button>
         </div>
 
-        <strong style="font-size:0.84rem;display:block;margin-bottom:8px;">Metas cadastradas</strong>
-        <div id="admin-goals-list"></div>
+        <!-- SEÇÃO 6: TROCAR XP (APENAS ALUNOS COM SALDO SUFICIENTE) -->
+      <div id="admin-section-trades" class="admin-section">
+        <button class="admin-back-btn" onclick="showAdminSection('menu', '⚙️ Painel do Professor')">← Voltar ao menu</button>
+        <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">
+          Exibindo apenas alunos com XP suficiente para solicitar pelo menos 1 benefício. Clique em um benefício para confirmar a troca e descontar o XP automaticamente.
+        </p>
+        <div class="admin-trade-list" id="admin-trade-list"></div>
       </div>
-    </div>
-  </div>
 
   <!-- ================= MODAL: ANEXAR MATERIAL ================= -->
   <div class="modal-overlay" id="modal-material">
@@ -1692,7 +1826,16 @@
       { id:'b8', icon:'🚀', name:'Explorador Além da Lista', desc:'Resolveu desafio bônus, trouxe curiosidade ou deu uma boa ideia no mural.', color:'#ec4899' }
     ];
 
-    const DEFAULT_STATE = {
+    const REWARDS = [
+      { id:'r1', icon:'🪑', title:'Lugar VIP da Semana', cost:80, color:'#06b6d4', desc:'Escolher onde vai sentar nas aulas de Matemática durante 1 semana inteira.' },
+      { id:'r2', icon:'🎧', title:'Música na Atividade', cost:100, color:'#8b5cf6', desc:'Ouvir música com fone (1 lado) durante uma aula de exercícios individuais.' },
+      { id:'r3', icon:'📅', title:'Escudo de Prazo (+1 dia)', cost:120, color:'#f59e0b', desc:'Ganhar +1 dia extra para entregar uma lista ou trabalho (avise antes do prazo).' },
+      { id:'r4', icon:'💡', title:'Dica na Hora da Prova', cost:150, color:'#10b981', desc:'Direito a 1 dica conceitual do professor sobre uma questão da prova ou teste.' },
+      { id:'r5', icon:'🤝', title:'Dupla Livre na Lista', cost:130, color:'#3b82f6', desc:'Escolher livremente sua dupla para fazer uma atividade avaliativa em sala.' },
+      { id:'r6', icon:'⏭️', title:'Pular 1 Questão da Lista', cost:180, color:'#ec4899', desc:'Dispensar 1 exercício (de livre escolha) em uma lista de fixação sem perder XP.' },
+      { id:'r7', icon:'📝', title:'Segunda Chance de Lista', cost:200, color:'#ef4444', desc:'Reentregar 1 lista com atraso ou refazer 1 questão errada para recuperar pontos.' },
+      { id:'r8', icon:'👑', title:'Monitor(a) por 1 Aula', cost:250, color:'#eab308', desc:'Ajudar o professor a conduzir uma atividade ou desafio e ganhar destaque no mural.' }
+    ];
       students: [
         { id:1, name:'Ana Clara',     clan:'hipatia', xp:260 },
         { id:2, name:'Rafael Mendes', clan:'hipatia', xp:180 },
@@ -1894,6 +2037,7 @@
       if (sectionKey === 'xp') toggleXpTarget();
       if (sectionKey === 'honors') populateAdminHonorSelect();
       if (sectionKey === 'goals') { resetGoalForm(); renderAdminGoalsList(); }
+      if (sectionKey === 'trades') renderAdminTrades();
     }
 
     function openModal(id) {
@@ -1937,6 +2081,7 @@
       renderGoal();
       renderClans();
       renderBadges();
+      renderRewards();
       renderMaterials();
       renderReport();
       renderSuggestions();
@@ -2252,7 +2397,89 @@
         </div>`;
       }).join('');
     }
+    function renderRewards() {
+      const grid = document.getElementById('rewards-grid');
+      if (!grid) return;
+      grid.innerHTML = REWARDS.map(r => `
+        <div class="reward-card" style="--r-color:${r.color}">
+          <div class="reward-top">
+            <div class="reward-icon">${r.icon}</div>
+            <div>
+              <div class="reward-title">${r.title}</div>
+              <div class="reward-desc">${r.desc}</div>
+            </div>
+          </div>
+          <div class="reward-cost">${r.cost} XP</div>
+        </div>`).join('');
+    }
 
+    function renderAdminTrades() {
+      const list = document.getElementById('admin-trade-list');
+      if (!list) return;
+      const minCost = Math.min(...REWARDS.map(r => r.cost));
+      const eligible = state.students
+        .filter(s => s.xp >= minCost)
+        .sort((a, b) => (b.xp - a.xp) || a.name.localeCompare(b.name));
+
+      if (!eligible.length) {
+        list.innerHTML = `<div style="font-size:0.84rem;color:var(--muted);text-align:center;padding:18px 8px;">Nenhum aluno atingiu o XP mínimo (${minCost} XP) para trocar benefícios ainda.</div>`;
+        return;
+      }
+
+      list.innerHTML = eligible.map(s => {
+        const c = CLANS[s.clan] || { name: s.clan, color: '#06b6d4', symbol: '★' };
+        const affordable = REWARDS.filter(r => s.xp >= r.cost);
+        const btnsHtml = affordable.map(r => `
+          <button type="button" class="trade-chip-btn" onclick="executeXpTrade(${s.id}, '${r.id}')" title="${r.desc}">
+            <span>${r.icon}</span>
+            <span>${r.title}</span>
+            <strong style="color:${r.color};font-family:'JetBrains Mono',monospace;">−${r.cost}</strong>
+          </button>`).join('');
+
+        return `
+          <div class="admin-trade-row" style="--c-color:${c.color}">
+            <div class="admin-trade-student">
+              <div class="admin-trade-avatar">${c.symbol}</div>
+              <div>
+                <div style="font-weight:700;font-size:0.86rem;">${s.name}</div>
+                <div style="font-size:0.74rem;color:${c.color};font-family:'JetBrains Mono',monospace;font-weight:700;">${s.xp} XP · ${c.name}</div>
+              </div>
+            </div>
+            <div class="admin-trade-actions">${btnsHtml}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function executeXpTrade(studentId, rewardId) {
+      const s = state.students.find(x => x.id === studentId);
+      const r = REWARDS.find(x => x.id === rewardId);
+      if (!s || !r) return;
+      if (s.xp < r.cost) return toast(`${s.name} não tem XP suficiente.`);
+
+      if (!confirm(`Confirmar troca de "${r.title}" para ${s.name} por ${r.cost} XP?`)) return;
+
+      const amount = -r.cost;
+      const dateStr = new Date().toLocaleString('pt-BR', { dateStyle:'short', timeStyle:'short' });
+      const reason = `Troca de benefício: ${r.title}`;
+
+      s.xp = Math.max(0, s.xp + amount);
+      state.logs.unshift({ date: dateStr, type: 'Individual', target: s.name, amount, reason });
+      saveState();
+      renderAll();
+      renderAdminTrades();
+      toast(`✅ Troca realizada: ${r.title} (${s.name})`);
+
+      sendToSheets({
+        action: 'adjustXp',
+        scope: 'individual',
+        targetId: s.id,
+        amount,
+        date: dateStr,
+        typeLabel: 'Individual',
+        targetLabel: s.name,
+        reason
+      });
+    }
     function renderMaterials() {
       document.getElementById('materials-body').innerHTML = state.materials.map(m => `
         <tr>
