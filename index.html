@@ -1583,7 +1583,7 @@
               <p class="vault-subtitle">
                 No final do ano, uma recompensa secreta espera a turma (ou o clã líder). A cada bimestre, uma nova pista é destravada conforme a evolução nas aulas e metas coletivas:
               </p>
-              <div class="vault-grid">
+              <div class="vault-grid" id="vault-grid">
                 <div class="vault-bimester unlocked">
                   <div class="vault-bimester-head"><span>1º Bimestre</span><span>🔓 Aberta</span></div>
                   <div class="vault-bimester-text">"Não envolve nota extra no boletim — é uma experiência especial para a sala."</div>
@@ -1833,6 +1833,10 @@
             <span class="icon">🛒</span>
             <span>Trocar XP</span>
           </button>
+          <button class="admin-menu-btn" onclick="showAdminSection('vault', '🔒 Cofre Anual (4 Bimestres)')">
+            <span class="icon">🔒</span>
+            <span>Cofre Anual</span>
+          </button>
         </div>
       </div>
 
@@ -1969,6 +1973,15 @@
         <div class="admin-trade-list" id="admin-trade-list"></div>
       </div>
     </div>
+    <!-- SEÇÃO 7: COFRE ANUAL (4 BIMESTRES) -->
+      <div id="admin-section-vault" class="admin-section">
+        <button class="admin-back-btn" onclick="showAdminSection('menu', '⚙️ Painel do Professor')">← Voltar ao menu</button>
+        <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">
+          Marque os bimestres cujas pistas já podem ser exibidas aos alunos e edite o texto de cada uma.
+        </p>
+        <div id="admin-vault-fields"></div>
+        <button class="btn btn-success btn-full" onclick="saveAdminVault()">Salvar Cofre Anual</button>
+      </div>
   </div>
 
   <!-- ================= MODAL: ANEXAR MATERIAL ================= -->
@@ -2298,6 +2311,7 @@
       if (sectionKey === 'honors') populateAdminHonorSelect();
       if (sectionKey === 'goals') { resetGoalForm(); renderAdminGoalsList(); }
       if (sectionKey === 'trades') renderAdminTrades();
+      if (sectionKey === 'vault') renderAdminVaultForm();
     }
 
     function openModal(id) {
@@ -2339,6 +2353,7 @@
     function renderAll() {
       renderTop10();
       renderGoal();
+      renderVault()
       renderClans();
       renderBadges();
       renderRewards();
@@ -2635,6 +2650,66 @@
       resetGoalForm();
       toast('Meta removida.');
       sendToSheets({ action: 'saveGoals', goals: state.goals });
+    }
+    const DEFAULT_VAULT = [
+      { bimester: 1, unlocked: true,  text: '"Não envolve nota extra no boletim — é uma experiência especial para a sala."' },
+      { bimester: 2, unlocked: false, text: 'Pista 2: destravada pelo clã líder ao encerrar o 2º bimestre.' },
+      { bimester: 3, unlocked: false, text: 'Pista 3: destravada quando a turma cumprir a meta coletiva do 3º bimestre.' },
+      { bimester: 4, unlocked: false, text: 'Abertura oficial do cofre e revelação da recompensa na última semana de aula!' }
+    ];
+
+    function ensureVaultArray() {
+      if (!Array.isArray(state.vault) || state.vault.length !== 4) {
+        state.vault = DEFAULT_VAULT.map(v => ({ ...v }));
+      }
+      return state.vault;
+    }
+
+    function renderVault() {
+      const vault = ensureVaultArray();
+      const grid = document.getElementById('vault-grid');
+      const badge = document.getElementById('vault-status-badge');
+      const openCount = vault.filter(v => v.unlocked).length;
+      if (badge) badge.textContent = `${openCount}/4 PISTAS ABERTAS`;
+      if (!grid) return;
+
+      grid.innerHTML = vault.map(v => `
+        <div class="vault-bimester ${v.unlocked ? 'unlocked' : 'locked'}">
+          <div class="vault-bimester-head">
+            <span>${v.bimester}º Bimestre</span>
+            <span>${v.unlocked ? '🔓 Aberta' : (v.bimester === 4 ? '🔒 Final' : '🔒 Trancada')}</span>
+          </div>
+          <div class="vault-bimester-text">${v.text}</div>
+        </div>`).join('');
+    }
+
+    function renderAdminVaultForm() {
+      const vault = ensureVaultArray();
+      const wrap = document.getElementById('admin-vault-fields');
+      if (!wrap) return;
+      wrap.innerHTML = vault.map((v, idx) => `
+        <div class="field" style="background:rgba(2,6,23,0.45);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <strong style="font-size:0.84rem;">${v.bimester}º Bimestre</strong>
+            <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;color:${v.unlocked ? '#6ee7b7' : 'var(--muted)'};">
+              <input type="checkbox" id="vault-unlock-${idx}" ${v.unlocked ? 'checked' : ''} style="width:auto;" />
+              <span>Liberada para alunos</span>
+            </label>
+          </div>
+          <textarea id="vault-text-${idx}" rows="2">${v.text}</textarea>
+        </div>`).join('');
+    }
+
+    function saveAdminVault() {
+      const vault = ensureVaultArray();
+      vault.forEach((v, idx) => {
+        v.unlocked = document.getElementById(`vault-unlock-${idx}`).checked;
+        v.text = document.getElementById(`vault-text-${idx}`).value.trim() || DEFAULT_VAULT[idx].text;
+      });
+      saveState();
+      renderVault();
+      toast('Cofre Anual atualizado!');
+      sendToSheets({ action: 'saveVault', vault });
     }
 
     function renderBadges() {
