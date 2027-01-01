@@ -318,31 +318,7 @@
       border-color: #06b6d4;
       background: rgba(6, 182, 212, 0.2);
     }
-      position: fixed;
-      right: 22px;
-      bottom: 22px;
-      z-index: 10;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 11px 18px;
-      border-radius: 99px;
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #f8fafc;
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-    }
-    .showcase-toggle-btn:hover {
-      transform: translateY(-2px);
-      border-color: #06b6d4;
-      background: rgba(6, 182, 212, 0.2);
-    }
+      
 
     /* Transição do card de login */
     .login-card {
@@ -804,6 +780,49 @@
       color: #e2e8f0;
     }
     .clue-item.locked { color: var(--muted); font-style: italic; }
+    .vault-subtitle {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+      margin: 6px 0 12px;
+    }
+    .vault-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .vault-bimester {
+      background: rgba(2, 6, 23, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+    .vault-bimester.unlocked {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .vault-bimester-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      color: #c4b5fd;
+    }
+    .vault-bimester.unlocked .vault-bimester-head { color: #6ee7b7; }
+    .vault-bimester-text {
+      font-size: 0.81rem;
+      line-height: 1.42;
+      color: #e2e8f0;
+    }
+    .vault-bimester.locked .vault-bimester-text {
+      color: var(--muted);
+      font-style: italic;
+    }
 
     /* Tabelas */
     .table-wrap { overflow-x: auto; }
@@ -1541,23 +1560,47 @@
           <div class="top10-track" id="top10-list"></div>
         </div>
 
-        <!-- METAS MENSAIS & COFRE (RECOLHÍVEL - INICIA FECHADO) -->
+        <!-- METAS COLETIVAS & COFRE ANUAL (RECOLHÍVEL) -->
         <div class="card collapsible-card" id="goals-collapsible-card" style="margin-bottom:22px;">
           <div class="collapsible-header" onclick="toggleGoalsSection()">
-            <h2>🎯 Metas Mensais & 🔒 Cofre <span id="goals-count-badge" style="font-size:0.74rem;color:var(--muted);font-weight:500;"></span></h2>
+            <h2>🎯 Desafios da Turma & 🔒 Cofre Anual <span id="goals-count-badge" style="font-size:0.74rem;color:var(--muted);font-weight:500;"></span></h2>
             <span class="collapsible-arrow">▼</span>
           </div>
           <div class="collapsible-body">
-            <div id="goals-list-container"></div>
+            <div style="margin-bottom:14px;">
+              <strong style="font-size:0.9rem;display:block;margin-bottom:4px;">🤝 Missão Coletiva (Todos os Clãs Juntos)</strong>
+              <p style="font-size:0.8rem;color:var(--muted);line-height:1.45;margin-bottom:10px;">
+                Aqui não importa de qual clã você é: quando a turma inteira bate a meta abaixo, <strong>todos os clãs ganham o bônus de XP juntos</strong>.
+              </p>
+              <div id="goals-list-container"></div>
+            </div>
 
             <div class="vault-box">
-              <div style="display:flex;align-items:center;justify-content:space-between;">
-                <strong style="font-size:0.9rem;">🔒 Cofre da Surpresa Anual</strong>
-                <span style="font-size:0.74rem;color:#c4b5fd;font-family:'JetBrains Mono',monospace;">EM SEGREDO</span>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:0.92rem;">🔒 Cofre da Surpresa Anual (4 Bimestres)</strong>
+                <span id="vault-status-badge" style="font-size:0.72rem;color:#c4b5fd;font-family:'JetBrains Mono',monospace;">1/4 PISTAS ABERTAS</span>
               </div>
-              <div class="clue-item">Pista 1 (Liberada): <em>"Não envolve nota extra no boletim."</em></div>
-              <div class="clue-item locked">Pista 2: Destravada pelo clã líder no fim do 2º bimestre.</div>
-              <div class="clue-item locked">Pista 3: Destravada no fim do 3º bimestre.</div>
+              <p class="vault-subtitle">
+                No final do ano, uma recompensa secreta espera a turma (ou o clã líder). A cada bimestre, uma nova pista é destravada conforme a evolução nas aulas e metas coletivas:
+              </p>
+              <div class="vault-grid">
+                <div class="vault-bimester unlocked">
+                  <div class="vault-bimester-head"><span>1º Bimestre</span><span>🔓 Aberta</span></div>
+                  <div class="vault-bimester-text">"Não envolve nota extra no boletim — é uma experiência especial para a sala."</div>
+                </div>
+                <div class="vault-bimester locked">
+                  <div class="vault-bimester-head"><span>2º Bimestre</span><span>🔒 Trancada</span></div>
+                  <div class="vault-bimester-text">Pista 2: destravada pelo clã líder ao encerrar o 2º bimestre.</div>
+                </div>
+                <div class="vault-bimester locked">
+                  <div class="vault-bimester-head"><span>3º Bimestre</span><span>🔒 Trancada</span></div>
+                  <div class="vault-bimester-text">Pista 3: destravada quando a turma cumprir a meta coletiva do 3º bimestre.</div>
+                </div>
+                <div class="vault-bimester locked">
+                  <div class="vault-bimester-head"><span>4º Bimestre</span><span>🔒 Final</span></div>
+                  <div class="vault-bimester-text">Abertura oficial do cofre e revelação da recompensa na última semana de aula!</div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
